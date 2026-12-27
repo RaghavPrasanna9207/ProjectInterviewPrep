@@ -834,6 +834,11 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
     try { localStorage.setItem("prep-theme", next); } catch (e) { /* private mode */ }
   });
 
+  window.addEventListener("hashchange", function () {
+    var h = location.hash.slice(1);
+    if (reg[h] && h !== current) show(h);
+  });
+
   var want = location.hash.slice(1);
   show(reg[want] ? want : "report");
 })();

@@ -116,6 +116,11 @@ check("the report keeps its sources on the right", () => {
   assert.match(rep, /el\("div", "doc doc--right"\)/, "report not using the right-hand gutter");
 });
 
+check("switching the hash switches the view", () => {
+  const tpl = readFileSync(join(HERE, "..", "scripts", "template.html"), "utf8");
+  assert.match(tpl, /addEventListener\("hashchange"/, "hashchange not handled");
+});
+
 check("a missing required key fails loudly and names it", () => {
   const bad = join(out, "bad.json");
   const copy = JSON.parse(readFileSync(FIXTURE, "utf8"));
