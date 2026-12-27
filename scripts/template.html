@@ -178,6 +178,18 @@ h2 { font-family: var(--mono); font-weight: 600; font-size: 17px; letter-spacing
 .reveal { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); }
 .prompt { margin-top: 20px; color: var(--ink-40); font-family: var(--mono); font-size: 12.5px; }
 .flip { cursor: pointer; }
+.cardface {
+  background: var(--paper-2); border: 1px solid var(--rule); border-radius: 3px;
+  padding: 26px 28px; min-height: 252px; display: flex; flex-direction: column;
+}
+.cardface:hover { border-color: var(--ink-40); }
+.cardface .spacer { flex: 1 1 auto; min-height: 16px; }
+.cardface .foot {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 12px;
+  font-family: var(--mono); font-size: 12px; color: var(--ink-40);
+}
+.cardface .reveal { border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 14px; }
 
 /* ---- quiz ---- */
 .opt {
@@ -434,26 +446,40 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
       var c = d[i], open = false;
       doc.appendChild(gutter(c.cites));
       var b = body();
-      b.className = "bod flip";
+      var face = el("div", "cardface flip");
+      face.setAttribute("role", "button");
+      face.tabIndex = 0;
       function paint() {
-        b.textContent = "";
-        b.appendChild(el("div", "kind", c.type + (c.difficulty ? ", " + c.difficulty : "")));
-        b.appendChild(el("p", "ask", c.q));
+        face.textContent = "";
+        face.appendChild(el("div", "kind", c.type + (c.difficulty ? ", " + c.difficulty : "")));
+        face.appendChild(el("p", "ask", c.q));
         if (open) {
           var r = el("div", "reveal");
           r.appendChild(el("p", null, c.a));
-          b.appendChild(r);
-        } else {
-          b.appendChild(el("div", "prompt", "answer it out loud, then click"));
+          face.appendChild(r);
         }
+        face.appendChild(el("div", "spacer"));
+        var foot = el("div", "foot");
+        foot.appendChild(el("span", null, open ? "click to hide the answer" : "answer out loud, then click"));
+        foot.appendChild(el("span", null, (i + 1) + " / " + d.length));
+        face.appendChild(foot);
+        face.setAttribute("aria-pressed", String(open));
       }
-      b.addEventListener("click", function () { open = !open; paint(); });
+      function turn() { open = !open; paint(); }
+      face.addEventListener("click", turn);
+      face.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); turn(); }
+      });
       paint();
+      b.appendChild(face);
       doc.appendChild(b);
       tick.textContent = (i + 1) + " of " + d.length;
       prev.disabled = i === 0;
       next.disabled = i === d.length - 1;
     }
+    // These were built and styled but never wired, so the deck would not advance.
+    prev.addEventListener("click", function () { if (i > 0) { i--; draw(); } });
+    next.addEventListener("click", function () { if (i < deck().length - 1) { i++; draw(); } });
     function chip(label, value) {
       var b = el("button", null, label);
       b.type = "button";

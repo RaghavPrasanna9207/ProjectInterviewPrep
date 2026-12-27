@@ -92,6 +92,15 @@ check("gaps and red flags reach BRIEF.md", () => {
   assert.ok(brief.includes("[critical]"), "severity label missing");
 });
 
+check("the card deck's prev and next buttons are wired", () => {
+  const tpl = readFileSync(join(HERE, "..", "scripts", "template.html"), "utf8");
+  const cards = tpl.slice(tpl.indexOf("function viewCards"), tpl.indexOf("function viewQuiz"));
+  // They were built, styled and disabled-toggled once without a listener,
+  // so the deck rendered fine and simply never moved.
+  assert.match(cards, /prev\.addEventListener\("click"/, "prev button not wired");
+  assert.match(cards, /next\.addEventListener\("click"/, "next button not wired");
+});
+
 check("the report keeps its sources on the right", () => {
   const tpl = readFileSync(join(HERE, "..", "scripts", "template.html"), "utf8");
   assert.match(tpl, /\.doc--right \{/, "doc--right rule missing");
