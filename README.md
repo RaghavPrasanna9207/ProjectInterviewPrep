@@ -15,6 +15,8 @@ does not. With `--verify` it opens every cited file and checks the line exists,
 so a citation cannot be off by forty lines when you look it up in front of
 someone.
 
+![The report view: citations run down the gutter, the hardest question sits at the top.](assets/report-view.png)
+
 ## Two commands
 
 **`/interview-prep:brief`** analyzes the repo you are in and writes
@@ -90,10 +92,26 @@ admin console, then members install via `/plugins`), and there is no documented
 CLI command to install a plugin from a GitHub repo. Copying the skills is the
 route that works today.
 
+## How the page is built
+
+The design follows one idea: every claim in the pack is anchored to a line of
+real code, so the citation gutter is the page's structure rather than a
+footnote. Content hangs off it the way source hangs off line numbers.
+
+Colour carries exactly one meaning and never decorates. Green is defensible,
+you can back this up. Amber is unanswerable, the repository records the
+decision but never the reasoning, so bring your own story. Red is what a
+reviewer will attack first. Severity always ships with a word beside the
+colour, so it survives colourblindness and printing.
+
+Type is IBM Plex Mono for structure and IBM Plex Sans for prose, inlined as
+base64 ([SIL OFL 1.1](assets/fonts/OFL.txt), bundled under `assets/fonts`).
+
 ## Requirements
 
 Node, for the renderer. No dependencies, nothing to install, no build step.
-`prep.html` is a single self-contained file with no CDN, so it works offline.
+`prep.html` is a single self-contained file: fonts inlined, no CDN, no network
+at all, so it works on a train.
 
 ## Development
 
@@ -121,7 +139,9 @@ skills/brief/SKILL.md           analyze a repo, author prep.json
 skills/brief/references/        the question taxonomy and the schema
 skills/drill/SKILL.md           mock interview from the pack
 scripts/render.mjs              prep.json -> BRIEF.md, cards.md, prep.html
-scripts/template.html           the six-tab page
+scripts/template.html           the six-view page
+assets/fonts/                   IBM Plex, inlined into every pack
+.claude-plugin/icon.png         listing icon
 ```
 
 One `skills/` tree serves both agents.

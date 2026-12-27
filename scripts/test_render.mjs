@@ -44,6 +44,13 @@ const src = JSON.parse(readFileSync(FIXTURE, "utf8"));
 console.log("render output:\n" + stdout.trim().replace(/^/gm, "  | "));
 console.log("checks:");
 
+check("fonts are inlined, so the pack stays offline", () => {
+  const faces = html.match(/@font-face/g) || [];
+  assert.equal(faces.length, 3, "expected 3 inlined faces, found " + faces.length);
+  assert.ok(html.includes("data:font/woff2;base64,"), "fonts are not base64 inlined");
+  assert.ok(!/https?:\/\/fonts\./.test(html), "page reaches out to a font CDN");
+});
+
 check("writes all three files", () => {
   assert.ok(html.length > 2000, "prep.html too small");
   assert.ok(brief.includes("sample-app: interview brief"));
@@ -67,7 +74,9 @@ check("all six tabs are wired up", () => {
   for (const id of ["report", "mindmap", "slides", "cards", "quiz", "stats"]) {
     assert.ok(html.includes(`{ id: "${id}"`), `tab "${id}" missing from TABS`);
   }
-  assert.ok(html.includes('panel-" + t.id'), "panel wiring missing");
+  assert.ok(/"panel-" \+/.test(html), "panel wiring missing");
+  assert.ok(!html.includes("__DATA__"), "__DATA__ placeholder was not filled");
+  assert.ok(!html.includes("__FONTS__"), "__FONTS__ placeholder was not filled");
 });
 
 check("every question reaches cards.md with its citations", () => {

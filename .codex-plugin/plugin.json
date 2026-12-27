@@ -9,7 +9,13 @@
   "homepage": "https://github.com/RaghavPrasanna9207/ProjectInterviewPrep",
   "repository": "https://github.com/RaghavPrasanna9207/ProjectInterviewPrep",
   "license": "MIT",
-  "keywords": ["interview", "flashcards", "quiz", "onboarding", "code-comprehension"],
+  "keywords": [
+    "interview",
+    "flashcards",
+    "quiz",
+    "onboarding",
+    "code-comprehension"
+  ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Interview Prep",
@@ -17,12 +23,16 @@
     "longDescription": "Reads a repository and writes a study pack grounded in real file:line citations, then runs a mock technical interview that grades your answers against the source.",
     "developerName": "Raghav Prasanna",
     "category": "Productivity",
-    "capabilities": ["Skills"],
+    "capabilities": [
+      "Skills"
+    ],
     "websiteURL": "https://github.com/RaghavPrasanna9207/ProjectInterviewPrep",
     "defaultPrompt": [
       "Prep me for an interview about this project.",
       "Quiz me on this repo.",
       "I don't understand my own code, explain it."
-    ]
+    ],
+    "logo": "./.claude-plugin/icon.png",
+    "composerIcon": "./.claude-plugin/icon.png"
   }
 }

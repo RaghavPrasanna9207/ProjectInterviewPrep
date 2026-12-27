@@ -9,5 +9,12 @@
   "homepage": "https://github.com/RaghavPrasanna9207/ProjectInterviewPrep",
   "repository": "https://github.com/RaghavPrasanna9207/ProjectInterviewPrep",
   "license": "MIT",
-  "keywords": ["interview", "flashcards", "quiz", "onboarding", "code-comprehension"]
+  "keywords": [
+    "interview",
+    "flashcards",
+    "quiz",
+    "onboarding",
+    "code-comprehension"
+  ],
+  "icon": "./.claude-plugin/icon.png"
 }

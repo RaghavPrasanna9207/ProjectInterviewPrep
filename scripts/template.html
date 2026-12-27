@@ -5,187 +5,248 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interview prep</title>
 <style>
+__FONTS__
 :root {
   color-scheme: light;
-  --surface-1: #ffffff;
-  --plane: #f9f9f9;
-  --text-primary: #191919;
-  --text-secondary: #666666;
-  --series-1: #257de0;
-  --grid: #e7e7e7;
-  --baseline: #c2c2c2;
-  --border: rgba(11,11,11,0.10);
-  --good: #0aac23;
-  --warning: #fbb315;
-  --serious: #f18a59;
-  --critical: #dc3c3d;
-  --on-fill: #ffffff;
-  --on-warning: #0b0b0b;
+  --ink: #141a1f;
+  --ink-60: #141a1f99;
+  --ink-40: #141a1f66;
+  --ink-12: #141a1f1f;
+  --paper: #f7f6f3;
+  --paper-2: #fffefc;
+  --rule: #d8d6d0;
+  --grounded: #1f5f3f;
+  --gap: #8a5a00;
+  --flag: #9b2c2c;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --surface-1: #191919;
-    --plane: #0b0b0b;
-    --text-primary: #efefef;
-    --text-secondary: #9c9c9c;
-    --series-1: #338ced;
-    --grid: #303030;
-    --baseline: #474747;
-    --border: rgba(255,255,255,0.10);
+    --ink: #e8e6e1;
+    --ink-60: #e8e6e199;
+    --ink-40: #e8e6e166;
+    --ink-12: #e8e6e11f;
+    --paper: #14181b;
+    --paper-2: #1b2024;
+    --rule: #2f363b;
+    --grounded: #5fbf8c;
+    --gap: #d9a441;
+    --flag: #e07a7a;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface-1: #191919;
-  --plane: #0b0b0b;
-  --text-primary: #efefef;
-  --text-secondary: #9c9c9c;
-  --series-1: #338ced;
-  --grid: #303030;
-  --baseline: #474747;
-  --border: rgba(255,255,255,0.10);
+  --ink: #e8e6e1;
+  --ink-60: #e8e6e199;
+  --ink-40: #e8e6e166;
+  --ink-12: #e8e6e11f;
+  --paper: #14181b;
+  --paper-2: #1b2024;
+  --rule: #2f363b;
+  --grounded: #5fbf8c;
+  --gap: #d9a441;
+  --flag: #e07a7a;
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--plane);
-  color: var(--text-primary);
-  line-height: 1.55;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.62;
 }
-header {
-  background: var(--surface-1);
-  border-bottom: 1px solid var(--border);
-  padding: 20px 24px 0;
+:focus-visible { outline: 2px solid var(--grounded); outline-offset: 3px; }
+
+/* ---- masthead: the hero is the hardest question ---- */
+.masthead { border-bottom: 1px solid var(--rule); padding: 18px 28px 30px; }
+.topline { display: flex; align-items: baseline; gap: 14px; }
+.wordmark { font-family: var(--mono); font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+.wordmark .sub { color: var(--ink-40); font-weight: 400; }
+.theme {
+  margin-left: auto; font-family: var(--mono); font-size: 12px;
+  background: none; border: 1px solid var(--rule); border-radius: 2px;
+  color: var(--ink-60); padding: 3px 9px; cursor: pointer;
 }
-.titlerow { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-h1 { font-size: 20px; margin: 0; }
-.meta { color: var(--text-secondary); font-size: 13px; }
-.chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; }
-.chip {
-  font-size: 12px; padding: 2px 9px; border-radius: 999px;
-  border: 1px solid var(--border); color: var(--text-secondary);
+.theme:hover { color: var(--ink); border-color: var(--ink-40); }
+.hero { margin: 26px 0 0; max-width: 46ch; }
+.hero .lead { font-family: var(--mono); font-size: 12.5px; color: var(--ink-40); margin-bottom: 10px; }
+.hero q {
+  font-family: var(--mono); font-size: clamp(19px, 2.1vw, 26px); font-weight: 400;
+  line-height: 1.32; letter-spacing: -0.012em; quotes: none; display: block;
 }
-#themebtn {
-  margin-left: auto; background: none; border: 1px solid var(--border);
-  color: var(--text-secondary); border-radius: 6px; padding: 4px 10px;
-  font: inherit; font-size: 12px; cursor: pointer;
+.hero .anchor { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 16px; }
+.hero .anchor span { font-family: var(--mono); font-size: 12.5px; color: var(--grounded); }
+
+/* ---- frame: rail + document ---- */
+.frame { display: grid; grid-template-columns: 184px minmax(0, 1fr); align-items: start; }
+.rail {
+  position: sticky; top: 0; border-right: 1px solid var(--rule);
+  padding: 26px 0 40px; font-family: var(--mono); font-size: 13px;
 }
-[role="tablist"] { display: flex; gap: 2px; margin-top: 14px; flex-wrap: wrap; }
-[role="tab"] {
-  background: none; border: 0; border-bottom: 2px solid transparent;
-  color: var(--text-secondary); font: inherit; font-size: 14px;
-  padding: 8px 14px; cursor: pointer;
+.rail button {
+  display: flex; width: 100%; gap: 10px; align-items: baseline;
+  background: none; border: 0; border-left: 2px solid transparent;
+  color: var(--ink-60); font: inherit; text-align: left;
+  padding: 5px 16px 5px 26px; cursor: pointer;
 }
-[role="tab"][aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--series-1); }
-[role="tab"]:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
-main { padding: 24px; max-width: 920px; margin: 0 auto; }
+.rail button:hover { color: var(--ink); }
+.rail button[aria-selected="true"] { color: var(--ink); border-left-color: var(--ink); }
+.rail .tally { margin-left: auto; color: var(--ink-40); font-variant-numeric: tabular-nums; }
+.rail button[aria-selected="true"] .tally { color: var(--ink-60); }
+.standing { margin: 22px 26px 0; padding-top: 18px; border-top: 1px solid var(--rule); }
+.standing div { display: flex; justify-content: space-between; gap: 10px; color: var(--ink-40); padding: 2px 0; }
+.standing .n { font-variant-numeric: tabular-nums; }
+.standing .is-gap { color: var(--gap); }
+.standing .is-flag { color: var(--flag); }
+.facts { margin: 20px 26px 0; padding-top: 16px; border-top: 1px solid var(--rule); color: var(--ink-40); }
+.facts div { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
+.facts .k { color: var(--ink-40); }
+.facts .v { color: var(--ink-60); font-variant-numeric: tabular-nums; }
+
+main { padding: 26px 28px 90px; min-width: 0; }
 [role="tabpanel"][hidden] { display: none; }
-.card-surface {
-  background: var(--surface-1); border: 1px solid var(--border);
-  border-radius: 10px; padding: 18px 20px; margin-bottom: 14px;
+
+/* ---- the gutter: citations are the spine, not a footnote ---- */
+.doc { display: grid; grid-template-columns: 13ch minmax(0, 68ch); gap: 0 22px; }
+.doc > .gut {
+  border-right: 1px solid var(--rule); padding: 2px 14px 34px 0; text-align: right;
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.75;
 }
-h2 { font-size: 16px; margin: 0 0 8px; }
-p { margin: 0 0 10px; white-space: pre-wrap; }
-.cites { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-.cite {
-  font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
-  color: var(--text-secondary); background: var(--plane);
-  border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px;
+.doc > .bod { padding: 0 0 34px; min-width: 0; }
+.doc > .bod:last-child, .doc > .gut:last-of-type { padding-bottom: 6px; }
+.gut .file { display: block; color: var(--ink-40); font-size: 11.5px; text-align: left;
+  line-height: 1.45; margin-top: 7px; word-break: normal; overflow-wrap: break-word; }
+.gut .file:first-child { margin-top: 0; }
+.gut .ln { display: block; color: var(--grounded); font-variant-numeric: tabular-nums; }
+.gut .num { display: block; color: var(--ink-40); }
+h2 { font-family: var(--mono); font-weight: 600; font-size: 17px; letter-spacing: -0.01em; margin: 0 0 10px; }
+.bod p { margin: 0 0 12px; white-space: pre-wrap; }
+.bod p:last-child { margin-bottom: 0; }
+.note { color: var(--ink-60); font-size: 14.5px; }
+
+/* ---- mindmap ---- */
+.tree, .tree ul { list-style: none; margin: 0; padding-left: 0; }
+.tree ul { padding-left: 17px; border-left: 1px solid var(--rule); margin-left: 5px; }
+.tree li { padding: 3px 0; }
+.node { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+.twist {
+  background: none; border: 0; cursor: pointer; font-family: var(--mono); font-size: 11px;
+  color: var(--ink-40); width: 14px; padding: 0; text-align: left; flex: none;
 }
-/* ponytail: CSS nested tree, not a radial SVG layout. Upgrade only if deep repos read badly. */
-.tree, .tree ul { list-style: none; margin: 0; padding-left: 18px; }
-.tree > li { padding-left: 0; }
-.tree li { position: relative; padding: 2px 0 2px 14px; }
-.tree li::before {
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0;
-  border-left: 1px solid var(--grid);
+.twist:hover { color: var(--ink); }
+.leaf { width: 14px; flex: none; color: var(--ink-12); font-family: var(--mono); font-size: 11px; }
+.node .name { font-family: var(--mono); font-size: 14px; }
+.node .gloss { color: var(--ink-60); font-size: 13.5px; }
+.ref { font-family: var(--mono); font-size: 12px; color: var(--grounded); }
+
+/* ---- slides ---- */
+.deck { display: grid; grid-template-columns: 13ch minmax(0, 68ch); gap: 0 22px; }
+.deck .gut { border-right: 1px solid var(--rule); padding-right: 14px; text-align: right;
+  font-family: var(--mono); font-size: 12.5px; color: var(--ink-40); font-variant-numeric: tabular-nums; }
+.slide { min-height: 46vh; display: flex; flex-direction: column; justify-content: center; }
+.slide h2 { font-size: clamp(19px, 2.2vw, 26px); margin-bottom: 20px; line-height: 1.3; }
+.slide ul { margin: 0; padding-left: 20px; }
+.slide li { margin-bottom: 11px; font-size: 17px; }
+.speaker { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--rule); color: var(--ink-60); font-size: 14.5px; }
+.controls { display: flex; align-items: baseline; gap: 10px; margin-top: 26px; font-family: var(--mono); font-size: 12.5px; }
+.btn {
+  font-family: var(--mono); font-size: 12.5px; background: none; color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 2px; padding: 4px 11px; cursor: pointer;
 }
-.tree li:last-child::before { bottom: auto; height: 16px; }
-.tree li::after {
-  content: ""; position: absolute; left: 0; top: 16px; width: 10px;
-  border-top: 1px solid var(--grid);
+.btn:hover:not(:disabled) { border-color: var(--ink-40); }
+.btn:disabled { color: var(--ink-40); cursor: default; }
+.tick { color: var(--ink-40); font-variant-numeric: tabular-nums; }
+
+/* ---- cards ---- */
+.filters { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 26px; font-family: var(--mono); font-size: 12.5px; }
+.filters button {
+  background: none; border: 0; border-bottom: 1px solid transparent; color: var(--ink-40);
+  font: inherit; padding: 1px 0; cursor: pointer;
 }
-.tree > li:only-child::before, .tree > li:only-child::after { display: none; }
-.node { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.toggle {
-  background: none; border: 0; color: var(--text-secondary); cursor: pointer;
-  font: inherit; font-size: 11px; padding: 0 2px; width: 16px;
-}
-.label { font-weight: 550; }
-.note { color: var(--text-secondary); font-size: 13px; }
-.slide {
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
-  min-height: 56vh; padding: 36px 40px; display: flex; flex-direction: column; justify-content: center;
-}
-.slide h2 { font-size: 26px; margin-bottom: 18px; }
-.slide ul { margin: 0; padding-left: 22px; }
-.slide li { margin-bottom: 10px; font-size: 17px; }
-.bar-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: var(--text-secondary); font-size: 13px; }
-.notes { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 12px; color: var(--text-secondary); font-size: 14px; }
-.flashcard { min-height: 180px; cursor: pointer; }
-.qtext { font-size: 17px; margin-bottom: 0; }
-.atext { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 12px; }
-.hint { color: var(--text-secondary); font-size: 12.5px; margin-top: 12px; }
-.typetag {
-  font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
-  color: var(--text-secondary);
-}
+.filters button:hover { color: var(--ink); }
+.filters button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.kind { font-family: var(--mono); font-size: 12.5px; color: var(--ink-40); margin-bottom: 12px; }
+.ask { font-family: var(--mono); font-size: clamp(17px, 1.9vw, 21px); line-height: 1.38; letter-spacing: -0.01em; margin: 0; }
+.reveal { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.prompt { margin-top: 20px; color: var(--ink-40); font-family: var(--mono); font-size: 12.5px; }
+.flip { cursor: pointer; }
+
+/* ---- quiz ---- */
 .opt {
-  display: block; width: 100%; text-align: left; font: inherit;
-  background: var(--surface-1); color: var(--text-primary);
-  border: 1px solid var(--border); border-radius: 8px;
-  padding: 11px 14px; margin-bottom: 8px; cursor: pointer;
+  display: block; width: 100%; text-align: left; font: inherit; font-size: 15.5px;
+  background: none; color: var(--ink); border: 0; border-left: 2px solid var(--rule);
+  padding: 10px 0 10px 16px; margin-bottom: 4px; cursor: pointer;
 }
-.opt:hover:not(:disabled) { border-color: var(--series-1); }
+.opt:hover:not(:disabled) { border-left-color: var(--ink-40); background: var(--paper-2); }
 .opt:disabled { cursor: default; }
-.opt.right { border-color: var(--good); border-width: 2px; }
-.opt.wrong { border-color: var(--critical); border-width: 2px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
-.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-.tile .val { font-size: 28px; font-weight: 600; line-height: 1.15; }
-.tile .cap { color: var(--text-secondary); font-size: 12.5px; }
-.hbar { display: grid; grid-template-columns: minmax(90px, 230px) 1fr auto; gap: 10px; align-items: center; margin-bottom: 2px; }
-.hbar .fname { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }
-.track { background: var(--plane); border-radius: 0 4px 4px 0; height: 14px; }
-.fill { background: var(--series-1); height: 14px; border-radius: 0 4px 4px 0; min-width: 2px; }
-.hbar .num { font-variant-numeric: tabular-nums; font-size: 12.5px; color: var(--text-secondary); }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
-th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
-th { color: var(--text-secondary); font-weight: 550; font-size: 12.5px; }
-td.risk { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.sev { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; }
-.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
-.axis { border-top: 1px solid var(--baseline); margin-top: 8px; padding-top: 5px; color: var(--text-secondary); font-size: 11.5px; font-variant-numeric: tabular-nums; }
-.empty { color: var(--text-secondary); font-size: 14px; }
-.counter { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
-.navbtn {
-  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
-  border-radius: 6px; padding: 6px 13px; font: inherit; font-size: 13px; cursor: pointer;
+.opt.is-right { border-left-color: var(--grounded); border-left-width: 3px; color: var(--grounded); }
+.opt.is-wrong { border-left-color: var(--flag); border-left-width: 3px; color: var(--flag); }
+.verdict { font-family: var(--mono); font-size: 12.5px; margin-top: 18px; }
+.verdict.is-right { color: var(--grounded); }
+.verdict.is-wrong { color: var(--flag); }
+.tally-big { font-family: var(--mono); font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
+
+/* ---- stats ---- */
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 1px;
+  background: var(--rule); border: 1px solid var(--rule); }
+.fig { background: var(--paper); padding: 14px 16px; }
+.fig .v { font-family: var(--mono); font-size: 27px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.fig .k { font-family: var(--mono); font-size: 12px; color: var(--ink-40); margin-top: 2px; }
+.fig.is-gap .v { color: var(--gap); }
+.fig.is-flag .v { color: var(--flag); }
+.bars { margin-top: 14px; }
+.bar { display: grid; grid-template-columns: minmax(0, 26ch) 1fr 4ch; gap: 12px; align-items: center; margin-bottom: 3px; }
+.bar .f { font-family: var(--mono); font-size: 12px; color: var(--ink-60); overflow-wrap: anywhere; }
+.bar .t { height: 11px; background: var(--ink-12); }
+.bar .r { height: 11px; background: var(--ink-60); border-radius: 0 3px 3px 0; min-width: 2px; }
+.bar .n { font-family: var(--mono); font-size: 12px; color: var(--ink-40); font-variant-numeric: tabular-nums; text-align: right; }
+.scale { font-family: var(--mono); font-size: 11.5px; color: var(--ink-40); border-top: 1px solid var(--rule); padding-top: 6px; margin-top: 9px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; margin-top: 12px; }
+th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--ink-40); }
+td.state { white-space: nowrap; font-family: var(--mono); font-size: 12.5px; }
+td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); overflow-wrap: anywhere; }
+.is-grounded { color: var(--grounded); }
+.is-gapc { color: var(--gap); }
+.is-flagc { color: var(--flag); }
+.blank { color: var(--ink-40); font-size: 14.5px; }
+
+@media (max-width: 860px) {
+  .frame { grid-template-columns: 1fr; }
+  .rail { position: static; border-right: 0; border-bottom: 1px solid var(--rule); padding: 10px 0 14px;
+    display: flex; flex-wrap: wrap; gap: 2px; }
+  .rail button { width: auto; padding: 5px 14px; border-left: 0; border-bottom: 2px solid transparent; }
+  .rail button[aria-selected="true"] { border-left-color: transparent; border-bottom-color: var(--ink); }
+  .standing, .facts { display: none; }
+  .doc, .deck { grid-template-columns: 1fr; gap: 0; }
+  .doc > .gut, .deck .gut { border-right: 0; text-align: left; padding: 0 0 8px; }
+  .masthead, main { padding-left: 18px; padding-right: 18px; }
 }
-.navbtn:disabled { color: var(--text-secondary); cursor: default; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <script type="application/json" id="prep-data">__DATA__</script>
-<header>
-  <div class="titlerow">
-    <h1 id="repo-name"></h1>
-    <span class="meta" id="repo-meta"></span>
-    <button id="themebtn" type="button">Theme</button>
+<header class="masthead">
+  <div class="topline">
+    <span class="wordmark" id="wordmark"></span>
+    <button class="theme" id="theme" type="button">theme</button>
   </div>
-  <div class="chips" id="stack"></div>
-  <div role="tablist" aria-label="Views"></div>
+  <div class="hero" id="hero"></div>
 </header>
-<main></main>
+<div class="frame">
+  <nav class="rail" role="tablist" aria-label="Views" id="rail"></nav>
+  <main id="main"></main>
+</div>
 <script>
 (function () {
   "use strict";
   var D = JSON.parse(document.getElementById("prep-data").textContent);
-  var main = document.querySelector("main");
-  var tablist = document.querySelector('[role="tablist"]');
+  var CARDS = D.cards || [];
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -193,191 +254,222 @@ td.risk { white-space: nowrap; font-variant-numeric: tabular-nums; }
     if (text !== undefined && text !== null) n.textContent = String(text);
     return n;
   }
-  function cites(list) {
-    var wrap = el("div", "cites");
-    (list || []).forEach(function (c) { wrap.appendChild(el("span", "cite", c)); });
-    return wrap;
-  }
-  function empty(msg) { return el("p", "empty", msg); }
+  function frag() { return document.createDocumentFragment(); }
 
-  // ---- Report -------------------------------------------------------------
-  function renderReport(root) {
-    var secs = D.report || [];
-    if (!secs.length) { root.appendChild(empty("No report sections.")); return; }
-    secs.forEach(function (s) {
-      var box = el("section", "card-surface");
-      box.appendChild(el("h2", null, s.heading));
-      box.appendChild(el("p", null, s.body));
-      if (s.cites && s.cites.length) box.appendChild(cites(s.cites));
-      root.appendChild(box);
+  // Citations go in the gutter column: the page hangs off its own evidence.
+  function fillGutter(g, cites) {
+    var order = [], byFile = {};
+    (cites || []).forEach(function (c) {
+      var at = String(c).lastIndexOf(":");
+      var file = at > 0 ? c.slice(0, at) : c;
+      var line = at > 0 ? c.slice(at + 1) : "";
+      if (!byFile[file]) { byFile[file] = []; order.push(file); }
+      if (line) byFile[file].push(line);
+    });
+    order.forEach(function (file) {
+      var f = el("span", "file");
+      f.title = file;
+      // <wbr> after each "/" so a path wraps at its separators, never mid-token.
+      file.split("/").forEach(function (seg, k, arr) {
+        f.appendChild(document.createTextNode(k < arr.length - 1 ? seg + "/" : seg));
+        if (k < arr.length - 1) f.appendChild(document.createElement("wbr"));
+      });
+      g.appendChild(f);
+      byFile[file].forEach(function (n) { g.appendChild(el("span", "ln", n)); });
+    });
+    return g;
+  }
+  function gutter(cites, extra) {
+    var g = el("div", "gut");
+    if (extra) g.appendChild(el("span", "num", extra));
+    return fillGutter(g, cites);
+  }
+  function body() { return el("div", "bod"); }
+  function blank(msg) { return el("p", "blank", msg); }
+
+  // ---- report ----------------------------------------------------------
+  function viewReport(root) {
+    var doc = el("div", "doc");
+    (D.report || []).forEach(function (s) {
+      doc.appendChild(gutter(s.cites));
+      var b = body();
+      b.appendChild(el("h2", null, s.heading));
+      String(s.body || "").split(/\n{2,}/).forEach(function (para) {
+        b.appendChild(el("p", null, para));
+      });
+      doc.appendChild(b);
     });
     var gaps = D.gaps || [];
     if (gaps.length) {
-      var g = el("section", "card-surface");
-      g.appendChild(el("h2", null, "Gaps the code cannot answer for you"));
-      g.appendChild(el("p", "note", "Prepare a real story for each. An interviewer will ask, and no file explains it."));
+      doc.appendChild(gutter([], "gaps"));
+      var gb = body();
+      var h = el("h2", null, "No file answers these");
+      h.className = "is-gapc";
+      gb.appendChild(h);
+      gb.appendChild(el("p", "note", "Bring your own story. The repository records the decision, never the reasoning."));
       gaps.forEach(function (x) {
-        var item = el("div");
-        item.style.marginBottom = "14px";
-        item.appendChild(el("p", "qtext", x.q));
-        if (x.whyCodeCantAnswer) item.appendChild(el("p", "note", x.whyCodeCantAnswer));
-        if (x.hint) item.appendChild(el("p", "hint", "Angle: " + x.hint));
-        g.appendChild(item);
+        var wrap = el("div");
+        wrap.style.marginTop = "16px";
+        wrap.appendChild(el("p", null, x.q));
+        if (x.whyCodeCantAnswer) wrap.appendChild(el("p", "note", x.whyCodeCantAnswer));
+        if (x.hint) wrap.appendChild(el("p", "note", "Angle: " + x.hint));
+        gb.appendChild(wrap);
       });
-      root.appendChild(g);
+      doc.appendChild(gb);
     }
+    if (!doc.children.length) doc.appendChild(blank("No report sections."));
+    root.appendChild(doc);
   }
 
-  // ---- Mindmap ------------------------------------------------------------
-  function branch(node, depth) {
+  // ---- mindmap ---------------------------------------------------------
+  function limb(node, depth) {
     var li = el("li");
     var row = el("div", "node");
     var kids = node.children || [];
     var sub = null;
     if (kids.length) {
       var open = depth < 2;
-      var btn = el("button", "toggle", open ? "\u2212" : "+");
-      btn.type = "button";
-      btn.setAttribute("aria-expanded", String(open));
-      btn.setAttribute("aria-label", "Toggle " + (node.label || "branch"));
-      row.appendChild(btn);
+      var t = el("button", "twist", open ? "\u2013" : "+");
+      t.type = "button";
+      t.setAttribute("aria-expanded", String(open));
+      t.setAttribute("aria-label", "Expand " + (node.label || "branch"));
+      row.appendChild(t);
       sub = el("ul");
-      kids.forEach(function (k) { sub.appendChild(branch(k, depth + 1)); });
+      kids.forEach(function (k) { sub.appendChild(limb(k, depth + 1)); });
       sub.hidden = !open;
-      btn.addEventListener("click", function () {
+      t.addEventListener("click", function () {
         sub.hidden = !sub.hidden;
-        btn.textContent = sub.hidden ? "+" : "\u2212";
-        btn.setAttribute("aria-expanded", String(!sub.hidden));
+        t.textContent = sub.hidden ? "+" : "\u2013";
+        t.setAttribute("aria-expanded", String(!sub.hidden));
       });
     } else {
-      row.appendChild(el("span", "toggle", "\u00b7"));
+      row.appendChild(el("span", "leaf", "\u00b7"));
     }
-    row.appendChild(el("span", "label", node.label));
-    if (node.note) row.appendChild(el("span", "note", node.note));
-    (node.cites || []).forEach(function (c) { row.appendChild(el("span", "cite", c)); });
+    row.appendChild(el("span", "name", node.label));
+    if (node.note) row.appendChild(el("span", "gloss", node.note));
+    (node.cites || []).forEach(function (c) { row.appendChild(el("span", "ref", c)); });
     li.appendChild(row);
     if (sub) li.appendChild(sub);
     return li;
   }
-  function renderMindmap(root) {
+  function viewMindmap(root) {
     var m = D.mindmap;
-    if (!m || !m.label) { root.appendChild(empty("No mindmap.")); return; }
-    var box = el("section", "card-surface");
+    if (!m || !m.label) { root.appendChild(blank("No mindmap.")); return; }
     var ul = el("ul", "tree");
-    ul.appendChild(branch(m, 0));
-    box.appendChild(ul);
-    root.appendChild(box);
+    ul.appendChild(limb(m, 0));
+    root.appendChild(ul);
   }
 
-  // ---- Slides -------------------------------------------------------------
-  function renderSlides(root) {
-    var slides = D.slides || [];
-    if (!slides.length) { root.appendChild(empty("No slides.")); return; }
-    var i = 0, showNotes = false;
+  // ---- slides ----------------------------------------------------------
+  function viewSlides(root) {
+    var S = D.slides || [];
+    if (!S.length) { root.appendChild(blank("No slides.")); return; }
+    var i = 0, notes = false;
+    var deck = el("div", "deck");
+    var gut = el("div", "gut");
     var stage = el("div");
-    var bar = el("div", "bar-row");
-    var prev = el("button", "navbtn", "Prev"); prev.type = "button";
-    var next = el("button", "navbtn", "Next"); next.type = "button";
-    var count = el("span", "counter");
-    var notesBtn = el("button", "navbtn", "Notes (n)"); notesBtn.type = "button";
-    bar.appendChild(prev); bar.appendChild(next); bar.appendChild(count); bar.appendChild(notesBtn);
+    deck.appendChild(gut); deck.appendChild(stage);
+    var bar = el("div", "controls");
+    var prev = el("button", "btn", "prev"); prev.type = "button";
+    var next = el("button", "btn", "next"); next.type = "button";
+    var tick = el("span", "tick");
+    var nb = el("button", "btn", "notes"); nb.type = "button";
+    bar.appendChild(prev); bar.appendChild(next); bar.appendChild(tick); bar.appendChild(nb);
 
     function draw() {
+      var s = S[i];
+      gut.textContent = String(i + 1).padStart(2, "0");
       stage.textContent = "";
-      var s = slides[i];
-      var box = el("section", "slide");
+      var box = el("div", "slide");
       box.appendChild(el("h2", null, s.title));
-      if (s.bullets && s.bullets.length) {
+      if ((s.bullets || []).length) {
         var ul = el("ul");
         s.bullets.forEach(function (b) { ul.appendChild(el("li", null, b)); });
         box.appendChild(ul);
       }
-      if (showNotes && s.notes) box.appendChild(el("div", "notes", s.notes));
+      if (notes && s.notes) box.appendChild(el("div", "speaker", s.notes));
       stage.appendChild(box);
-      count.textContent = (i + 1) + " / " + slides.length;
+      tick.textContent = (i + 1) + " of " + S.length;
       prev.disabled = i === 0;
-      next.disabled = i === slides.length - 1;
+      next.disabled = i === S.length - 1;
     }
-    function go(d) { i = Math.min(slides.length - 1, Math.max(0, i + d)); draw(); }
+    function go(d) { i = Math.min(S.length - 1, Math.max(0, i + d)); draw(); }
     prev.addEventListener("click", function () { go(-1); });
     next.addEventListener("click", function () { go(1); });
-    notesBtn.addEventListener("click", function () { showNotes = !showNotes; draw(); });
-    root.appendChild(stage); root.appendChild(bar);
+    nb.addEventListener("click", function () { notes = !notes; draw(); });
+    root.appendChild(deck); root.appendChild(bar);
     root._keys = function (e) {
       if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
-      else if (e.key === "n") { showNotes = !showNotes; draw(); }
+      else if (e.key === "n") { notes = !notes; draw(); }
       else return;
       e.preventDefault();
     };
     draw();
   }
 
-  // ---- Flashcards ---------------------------------------------------------
-  function renderCards(root) {
-    var all = D.cards || [];
-    if (!all.length) { root.appendChild(empty("No cards.")); return; }
-    var types = [];
-    all.forEach(function (c) { if (types.indexOf(c.type) < 0) types.push(c.type); });
-    var filter = "all", i = 0;
+  // ---- cards -----------------------------------------------------------
+  function viewCards(root) {
+    if (!CARDS.length) { root.appendChild(blank("No cards.")); return; }
+    var kinds = [];
+    CARDS.forEach(function (c) { if (kinds.indexOf(c.type) < 0) kinds.push(c.type); });
+    var pick = "all", i = 0;
+    var filters = el("div", "filters");
+    var doc = el("div", "doc");
+    var bar = el("div", "controls");
+    var prev = el("button", "btn", "prev"); prev.type = "button";
+    var next = el("button", "btn", "next"); next.type = "button";
+    var tick = el("span", "tick");
+    bar.appendChild(prev); bar.appendChild(next); bar.appendChild(tick);
 
-    var chips = el("div", "chips");
-    var stage = el("div");
-    var bar = el("div", "bar-row");
-    var prev = el("button", "navbtn", "Prev"); prev.type = "button";
-    var next = el("button", "navbtn", "Next"); next.type = "button";
-    var count = el("span", "counter");
-    bar.appendChild(prev); bar.appendChild(next); bar.appendChild(count);
-
-    function deck() {
-      return filter === "all" ? all : all.filter(function (c) { return c.type === filter; });
-    }
+    function deck() { return pick === "all" ? CARDS : CARDS.filter(function (c) { return c.type === pick; }); }
     function draw() {
-      stage.textContent = "";
       var d = deck();
-      if (!d.length) { stage.appendChild(empty("No cards of that type.")); count.textContent = ""; return; }
+      doc.textContent = "";
+      if (!d.length) { doc.appendChild(blank("Nothing of that kind.")); tick.textContent = ""; return; }
       if (i >= d.length) i = 0;
-      var c = d[i], shown = false;
-      var box = el("section", "card-surface flashcard");
+      var c = d[i], open = false;
+      doc.appendChild(gutter(c.cites));
+      var b = body();
+      b.className = "bod flip";
       function paint() {
-        box.textContent = "";
-        box.appendChild(el("div", "typetag", c.type + (c.difficulty ? " \u00b7 " + c.difficulty : "")));
-        box.appendChild(el("p", "qtext", c.q));
-        if (shown) {
-          box.appendChild(el("p", "atext", c.a));
-          if (c.cites && c.cites.length) box.appendChild(cites(c.cites));
+        b.textContent = "";
+        b.appendChild(el("div", "kind", c.type + (c.difficulty ? ", " + c.difficulty : "")));
+        b.appendChild(el("p", "ask", c.q));
+        if (open) {
+          var r = el("div", "reveal");
+          r.appendChild(el("p", null, c.a));
+          b.appendChild(r);
         } else {
-          box.appendChild(el("p", "hint", "Answer out loud, then click to check."));
+          b.appendChild(el("div", "prompt", "answer it out loud, then click"));
         }
       }
-      box.addEventListener("click", function () { shown = !shown; paint(); });
+      b.addEventListener("click", function () { open = !open; paint(); });
       paint();
-      stage.appendChild(box);
-      count.textContent = (i + 1) + " / " + d.length;
+      doc.appendChild(b);
+      tick.textContent = (i + 1) + " of " + d.length;
       prev.disabled = i === 0;
       next.disabled = i === d.length - 1;
     }
-    function mkChip(label, value) {
-      var b = el("button", "chip", label);
+    function chip(label, value) {
+      var b = el("button", null, label);
       b.type = "button";
-      b.addEventListener("click", function () { filter = value; i = 0; mark(); draw(); });
+      b.setAttribute("aria-pressed", String(value === pick));
+      b.addEventListener("click", function () {
+        pick = value; i = 0;
+        Array.prototype.forEach.call(filters.children, function (x) {
+          x.setAttribute("aria-pressed", String(x._v === pick));
+        });
+        draw();
+      });
       b._v = value;
       return b;
     }
-    function mark() {
-      Array.prototype.forEach.call(chips.children, function (b) {
-        var on = b._v === filter;
-        b.style.color = on ? "var(--text-primary)" : "";
-        b.style.borderColor = on ? "var(--series-1)" : "";
-      });
-    }
-    chips.appendChild(mkChip("all (" + all.length + ")", "all"));
-    types.forEach(function (t) {
-      var n = all.filter(function (c) { return c.type === t; }).length;
-      chips.appendChild(mkChip(t + " (" + n + ")", t));
+    filters.appendChild(chip("all " + CARDS.length, "all"));
+    kinds.forEach(function (k) {
+      filters.appendChild(chip(k + " " + CARDS.filter(function (c) { return c.type === k; }).length, k));
     });
-    mark();
-    root.appendChild(chips); root.appendChild(stage); root.appendChild(bar);
+    root.appendChild(filters); root.appendChild(doc); root.appendChild(bar);
     root._keys = function (e) {
       if (e.key === "ArrowRight") { i++; draw(); }
       else if (e.key === "ArrowLeft") { i = Math.max(0, i - 1); draw(); }
@@ -387,7 +479,7 @@ td.risk { white-space: nowrap; font-variant-numeric: tabular-nums; }
     draw();
   }
 
-  // ---- Quiz ---------------------------------------------------------------
+  // ---- quiz ------------------------------------------------------------
   function shuffle(a) {
     for (var j = a.length - 1; j > 0; j--) {
       var k = Math.floor(Math.random() * (j + 1));
@@ -395,207 +487,250 @@ td.risk { white-space: nowrap; font-variant-numeric: tabular-nums; }
     }
     return a;
   }
-  function renderQuiz(root) {
-    var pool = (D.cards || []).filter(function (c) { return (c.distractors || []).length >= 2; });
+  function quizPool() { return CARDS.filter(function (c) { return (c.distractors || []).length >= 2; }); }
+  function viewQuiz(root) {
+    var pool = quizPool();
     if (!pool.length) {
-      root.appendChild(empty("No quiz questions. Cards need distractors to be scorable; use the Cards tab."));
+      root.appendChild(blank("Nothing scorable here. A card needs distractors to become a question; the cards view has all of them."));
       return;
     }
-    var order = shuffle(pool.slice());
-    var i = 0, score = 0, missed = {};
-    var stage = el("div");
-    var bar = el("div", "bar-row");
-    var count = el("span", "counter");
-    var again = el("button", "navbtn", "Restart"); again.type = "button";
-    again.addEventListener("click", function () {
-      order = shuffle(pool.slice()); i = 0; score = 0; missed = {}; draw();
-    });
-    bar.appendChild(count); bar.appendChild(again);
+    var run = shuffle(pool.slice()), i = 0, score = 0, missed = {};
+    var doc = el("div", "doc");
+    var bar = el("div", "controls");
+    var tick = el("span", "tick");
+    var again = el("button", "btn", "start over"); again.type = "button";
+    again.addEventListener("click", function () { run = shuffle(pool.slice()); i = 0; score = 0; missed = {}; draw(); });
+    bar.appendChild(tick); bar.appendChild(again);
 
-    function finish() {
-      stage.textContent = "";
-      var box = el("section", "card-surface");
-      box.appendChild(el("h2", null, "Score: " + score + " / " + order.length));
-      var weak = Object.keys(missed).sort(function (a, b) { return missed[b] - missed[a]; });
+    function done() {
+      doc.textContent = "";
+      doc.appendChild(gutter([], "score"));
+      var b = body();
+      b.appendChild(el("div", "tally-big", score + " / " + run.length));
+      var weak = Object.keys(missed).sort(function (a, c) { return missed[c] - missed[a]; });
       if (weak.length) {
-        box.appendChild(el("p", null, "Weakest areas: " + weak.slice(0, 3).join(", ")));
-        box.appendChild(el("p", "note", "Open the cited files for those types in the Cards tab, then run the drill skill."));
+        b.appendChild(el("p", null, "Weakest: " + weak.slice(0, 3).join(", ") + "."));
+        b.appendChild(el("p", "note", "Open the cited files for those, then run the drill skill for spoken answers."));
       } else {
-        box.appendChild(el("p", null, "Clean sweep. Run the drill skill for spoken answers, which is the harder test."));
+        b.appendChild(el("p", null, "Clean run."));
+        b.appendChild(el("p", "note", "Multiple choice is the easy version. Run the drill skill and say the answers out loud."));
       }
-      stage.appendChild(box);
-      count.textContent = "done";
+      doc.appendChild(b);
+      tick.textContent = "finished";
     }
     function draw() {
-      if (i >= order.length) { finish(); return; }
-      stage.textContent = "";
-      var c = order[i];
-      var box = el("section", "card-surface");
-      box.appendChild(el("div", "typetag", c.type));
-      box.appendChild(el("p", "qtext", c.q));
+      if (i >= run.length) return done();
+      var c = run[i];
+      doc.textContent = "";
+      var g = gutter([], String(i + 1).padStart(2, "0"));
+      doc.appendChild(g);
+      var b = body();
+      b.appendChild(el("div", "kind", c.type));
+      b.appendChild(el("p", "ask", c.q));
       var opts = shuffle([{ t: c.a, ok: true }].concat(
         c.distractors.map(function (d) { return { t: d, ok: false }; })
       ));
-      var holder = el("div");
-      holder.style.marginTop = "14px";
+      var box = el("div");
+      box.style.marginTop = "20px";
       opts.forEach(function (o) {
-        var b = el("button", "opt", o.t);
-        b.type = "button";
-        b.addEventListener("click", function () {
-          Array.prototype.forEach.call(holder.children, function (x) { x.disabled = true; });
-          if (o.ok) { b.classList.add("right"); score++; }
-          else {
-            b.classList.add("wrong");
+        var btn = el("button", "opt", o.t);
+        btn.type = "button";
+        btn.addEventListener("click", function () {
+          Array.prototype.forEach.call(box.children, function (x) { x.disabled = true; });
+          var v = el("div", "verdict");
+          if (o.ok) {
+            btn.classList.add("is-right"); score++;
+            v.className = "verdict is-right";
+            v.textContent = "Right. You can defend this one.";
+          } else {
+            btn.classList.add("is-wrong");
             missed[c.type] = (missed[c.type] || 0) + 1;
-            Array.prototype.forEach.call(holder.children, function (x) {
-              if (x.textContent === c.a) x.classList.add("right");
+            Array.prototype.forEach.call(box.children, function (x) {
+              if (x.textContent === c.a) x.classList.add("is-right");
             });
+            v.className = "verdict is-wrong";
+            v.textContent = "Wrong. Read the cited lines before the interview.";
           }
-          if (c.cites && c.cites.length) box.appendChild(cites(c.cites));
-          var nx = el("button", "navbtn", i === order.length - 1 ? "See score" : "Next question");
+          b.appendChild(v);
+          // The proof only appears once the answer is locked in.
+          fillGutter(g, c.cites);
+          var nx = el("button", "btn", i === run.length - 1 ? "see score" : "next");
           nx.type = "button";
-          nx.style.marginTop = "12px";
+          nx.style.marginTop = "16px";
           nx.addEventListener("click", function () { i++; draw(); });
-          box.appendChild(nx);
+          b.appendChild(nx);
           nx.focus();
         });
-        holder.appendChild(b);
+        box.appendChild(btn);
       });
-      box.appendChild(holder);
-      stage.appendChild(box);
-      count.textContent = "Question " + (i + 1) + " of " + order.length + " \u00b7 score " + score;
+      b.appendChild(box);
+      doc.appendChild(b);
+      tick.textContent = (i + 1) + " of " + run.length + ", score " + score;
     }
-    root.appendChild(stage); root.appendChild(bar);
+    root.appendChild(doc); root.appendChild(bar);
     draw();
   }
 
-  // ---- Stats --------------------------------------------------------------
-  var SEV = { critical: "--critical", serious: "--serious", warning: "--warning", good: "--good" };
-  var SEV_ICON = { critical: "\u25c6", serious: "\u25b2", warning: "\u25cf", good: "\u2713" };
-  function sevBadge(level) {
-    var key = SEV[level] ? level : "warning";
-    var s = el("span", "sev");
-    var dot = el("span", "dot");
-    dot.style.background = "var(" + SEV[key] + ")";
-    s.appendChild(dot);
-    s.appendChild(el("span", null, SEV_ICON[key] + " " + level));
-    return s;
+  // ---- stats -----------------------------------------------------------
+  // Colour carries one meaning only: can you defend it, is it unanswerable,
+  // will it be attacked. Severity therefore folds into those three.
+  var STATE = { good: ["is-grounded", "defensible"], warning: ["is-gapc", "soft spot"],
+                serious: ["is-flagc", "will be asked"], critical: ["is-flagc", "will be attacked"] };
+  function stateCell(level) {
+    var s = STATE[level] || STATE.warning;
+    var td = el("td", "state " + s[0], level + ", " + s[1]);
+    return td;
   }
-  function renderStats(root) {
+  function viewStats(root) {
     var st = D.stats || {}, repo = D.repo || {};
-    var deps = st.deps || [], hot = st.hotspots || [], flags = st.redFlags || [];
-    var tests = st.tests || {};
+    var deps = st.deps || [], hot = st.hotspots || [], flags = st.redFlags || [], tests = st.tests || {};
 
-    var tiles = el("div", "tiles");
-    [[repo.commits, "commits"],
-     [deps.length, "dependencies"],
-     [tests.files, "test files"],
-     [flags.length, "red flags"]].forEach(function (p) {
-      var t = el("div", "tile");
-      t.appendChild(el("div", "val", p[0] === undefined || p[0] === null ? "\u2014" : p[0]));
-      t.appendChild(el("div", "cap", p[1]));
-      tiles.appendChild(t);
-    });
-    root.appendChild(tiles);
+    var figs = el("div", "figures");
+    [["", repo.commits, "commits"], ["", deps.length, "dependencies"], ["", tests.files, "test files"],
+     ["is-gap", (D.gaps || []).length, "unanswerable"], ["is-flag", flags.length, "will be attacked"]]
+      .forEach(function (f) {
+        var d = el("div", "fig " + f[0]);
+        d.appendChild(el("div", "v", f[1] === undefined || f[1] === null ? "\u2014" : f[1]));
+        d.appendChild(el("div", "k", f[2]));
+        figs.appendChild(d);
+      });
+    var doc = el("div", "doc");
+    doc.style.gridTemplateColumns = "13ch minmax(0, 76ch)";
+    doc.appendChild(gutter([], "counts"));
+    var figCell = body();
+    figCell.appendChild(figs);
+    doc.appendChild(figCell);
 
     if (hot.length) {
-      var box = el("section", "card-surface");
-      box.appendChild(el("h2", null, "Where the work went"));
-      box.appendChild(el("p", "note", "Commits touching each file. The interviewer reads the busiest files first."));
+      doc.appendChild(gutter([], "churn"));
+      var hb = body();
+      hb.appendChild(el("h2", null, "Where the work went"));
+      hb.appendChild(el("p", "note", "Commits touching each file. They open the busiest one first."));
       var max = Math.max.apply(null, hot.map(function (h) { return h.churn || 0; })) || 1;
+      var bars = el("div", "bars");
       hot.forEach(function (h) {
-        var row = el("div", "hbar");
-        row.appendChild(el("div", "fname", h.file));
-        var track = el("div", "track");
-        var fill = el("div", "fill");
-        fill.style.width = Math.max(2, Math.round((h.churn || 0) / max * 100)) + "%";
+        var row = el("div", "bar");
+        row.appendChild(el("div", "f", h.file));
+        var t = el("div", "t");
+        var r = el("div", "r");
+        r.style.width = Math.max(2, Math.round((h.churn || 0) / max * 100)) + "%";
         /* ponytail: native title tooltip. Swap for a positioned div only if it needs rich content. */
-        fill.title = h.file + " \u2014 " + (h.churn || 0) + " commits, " + (h.loc || 0) + " lines";
-        track.appendChild(fill);
-        row.appendChild(track);
-        row.appendChild(el("div", "num", h.churn || 0));
-        box.appendChild(row);
+        r.title = h.file + ", " + (h.churn || 0) + " commits, " + (h.loc || 0) + " lines";
+        t.appendChild(r);
+        row.appendChild(t);
+        row.appendChild(el("div", "n", h.churn || 0));
+        bars.appendChild(row);
       });
-      box.appendChild(el("div", "axis", "0 to " + max + " commits"));
-      root.appendChild(box);
+      hb.appendChild(bars);
+      hb.appendChild(el("div", "scale", "0 to " + max + " commits"));
+      doc.appendChild(hb);
     }
 
     if (deps.length) {
-      var dbox = el("section", "card-surface");
-      dbox.appendChild(el("h2", null, "Dependencies you may be asked about"));
-      var tb = el("table");
-      var thead = el("tr");
-      ["Package", "Why it is here", "Risk"].forEach(function (h) { thead.appendChild(el("th", null, h)); });
-      tb.appendChild(thead);
+      doc.appendChild(gutter([], "deps"));
+      var db = body();
+      db.appendChild(el("h2", null, "Dependencies you will be asked about"));
+      var dt = el("table");
+      var dh = el("tr");
+      ["package", "why it is here", "state"].forEach(function (h) { dh.appendChild(el("th", null, h)); });
+      dt.appendChild(dh);
       deps.forEach(function (d) {
         var tr = el("tr");
-        var c0 = el("td"); c0.appendChild(el("span", "cite", d.name)); tr.appendChild(c0);
+        tr.appendChild(el("td", "path", d.name));
         tr.appendChild(el("td", null, d.why));
-        var c2 = el("td", "risk");
-        if (d.risk) c2.appendChild(sevBadge(d.risk));
-        tr.appendChild(c2);
-        tb.appendChild(tr);
+        tr.appendChild(stateCell(d.risk || "warning"));
+        dt.appendChild(tr);
       });
-      dbox.appendChild(tb);
-      root.appendChild(dbox);
+      db.appendChild(dt);
+      doc.appendChild(db);
     }
 
-    var fbox = el("section", "card-surface");
-    fbox.appendChild(el("h2", null, "Red flags"));
+    doc.appendChild(gutter([], "flags"));
+    var fb = body();
+    var fh = el("h2", null, "What a reviewer opens with");
+    if (flags.length) fh.className = "is-flagc";
+    fb.appendChild(fh);
     if (!flags.length) {
-      fbox.appendChild(el("p", "note", "None recorded."));
+      fb.appendChild(el("p", "note", "Nothing recorded."));
     } else {
-      fbox.appendChild(el("p", "note", "What a reviewer opens the conversation with. Have an answer ready."));
       var ft = el("table");
-      var fh = el("tr");
-      ["Severity", "What", "Where"].forEach(function (h) { fh.appendChild(el("th", null, h)); });
-      ft.appendChild(fh);
+      var fr = el("tr");
+      ["state", "what", "where"].forEach(function (h) { fr.appendChild(el("th", null, h)); });
+      ft.appendChild(fr);
       flags.forEach(function (f) {
         var tr = el("tr");
-        var c0 = el("td", "risk"); c0.appendChild(sevBadge(f.severity || "warning")); tr.appendChild(c0);
+        tr.appendChild(stateCell(f.severity || "warning"));
         tr.appendChild(el("td", null, f.what));
-        var c2 = el("td");
-        if (f.where) c2.appendChild(el("span", "cite", f.where));
-        tr.appendChild(c2);
+        tr.appendChild(el("td", "path", f.where || ""));
         ft.appendChild(tr);
       });
-      fbox.appendChild(ft);
+      fb.appendChild(ft);
     }
-    root.appendChild(fbox);
+    doc.appendChild(fb);
+    root.appendChild(doc);
   }
 
-  // ---- Tabs ---------------------------------------------------------------
-  var TABS = [
-    { id: "report", label: "Report", fn: renderReport },
-    { id: "mindmap", label: "Mindmap", fn: renderMindmap },
-    { id: "slides", label: "Slides", fn: renderSlides },
-    { id: "cards", label: "Cards", fn: renderCards },
-    { id: "quiz", label: "Quiz", fn: renderQuiz },
-    { id: "stats", label: "Stats", fn: renderStats }
+  // ---- shell -----------------------------------------------------------
+  var VIEWS = [
+    { id: "report", label: "report", fn: viewReport, tally: function () { return (D.report || []).length; } },
+    { id: "mindmap", label: "mindmap", fn: viewMindmap, tally: function () { return ""; } },
+    { id: "slides", label: "slides", fn: viewSlides, tally: function () { return (D.slides || []).length; } },
+    { id: "cards", label: "cards", fn: viewCards, tally: function () { return CARDS.length; } },
+    { id: "quiz", label: "quiz", fn: viewQuiz, tally: function () { return quizPool().length; } },
+    { id: "stats", label: "stats", fn: viewStats, tally: function () { return ""; } }
   ];
-  var panels = {}, active = null;
-  TABS.forEach(function (t) {
-    var b = el("button", null, t.label);
-    b.type = "button";
-    b.id = "tab-" + t.id;
-    b.setAttribute("role", "tab");
-    b.setAttribute("aria-controls", "panel-" + t.id);
-    b.setAttribute("aria-selected", "false");
-    b.addEventListener("click", function () { select(t.id); });
-    tablist.appendChild(b);
+  var rail = document.getElementById("rail");
+  var main = document.getElementById("main");
+  var reg = {}, current = null;
 
-    var p = el("div");
-    p.id = "panel-" + t.id;
+  VIEWS.forEach(function (v) {
+    var b = el("button");
+    b.type = "button";
+    b.id = "tab-" + v.id;
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-controls", "panel-" + v.id);
+    b.setAttribute("aria-selected", "false");
+    b.appendChild(el("span", null, v.label));
+    var n = v.tally();
+    if (n !== "") b.appendChild(el("span", "tally", n));
+    b.addEventListener("click", function () { show(v.id); });
+    rail.appendChild(b);
+
+    var p = el("section");
+    p.id = "panel-" + v.id;
     p.setAttribute("role", "tabpanel");
-    p.setAttribute("aria-labelledby", "tab-" + t.id);
+    p.setAttribute("aria-labelledby", "tab-" + v.id);
     p.hidden = true;
     main.appendChild(p);
-    panels[t.id] = { btn: b, panel: p, spec: t, built: false };
+    reg[v.id] = { btn: b, panel: p, spec: v, built: false };
   });
-  function select(id) {
-    active = id;
-    Object.keys(panels).forEach(function (k) {
-      var e = panels[k], on = k === id;
+
+  var standing = el("div", "standing");
+  [["is-gap", (D.gaps || []).length, "unanswerable"],
+   ["is-flag", (((D.stats || {}).redFlags) || []).length, "will be attacked"]].forEach(function (s) {
+    var r = el("div", s[0]);
+    r.appendChild(el("span", null, s[2]));
+    r.appendChild(el("span", "n", s[1]));
+    standing.appendChild(r);
+  });
+  rail.appendChild(standing);
+
+  var repo = D.repo || {};
+  var facts = el("div", "facts");
+  [["commits", repo.commits], ["lines", repo.loc], ["first", repo.firstCommit], ["last", repo.lastCommit]]
+    .forEach(function (f) {
+      if (f[1] === undefined || f[1] === null || f[1] === "") return;
+      var r = el("div");
+      r.appendChild(el("span", "k", f[0]));
+      r.appendChild(el("span", "v", f[1]));
+      facts.appendChild(r);
+    });
+  if (facts.children.length) rail.appendChild(facts);
+
+  function show(id) {
+    current = id;
+    Object.keys(reg).forEach(function (k) {
+      var e = reg[k], on = k === id;
       e.btn.setAttribute("aria-selected", String(on));
       e.panel.hidden = !on;
       if (on && !e.built) { e.spec.fn(e.panel); e.built = true; }
@@ -604,31 +739,56 @@ td.risk { white-space: nowrap; font-variant-numeric: tabular-nums; }
   }
   document.addEventListener("keydown", function (e) {
     if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
-    var p = panels[active];
+    var p = reg[current];
     if (p && p.panel._keys) p.panel._keys(e);
   });
 
-  // ---- Header + theme -----------------------------------------------------
-  var repo = D.repo || {};
-  document.getElementById("repo-name").textContent = repo.name || "Repository";
-  document.title = (repo.name || "Repository") + " \u00b7 interview prep";
-  var bits = [];
-  if (repo.commits) bits.push(repo.commits + " commits");
-  if (repo.firstCommit) bits.push(repo.firstCommit + " to " + (repo.lastCommit || "now"));
-  if (repo.loc) bits.push(repo.loc + " lines");
-  if ((repo.authors || []).length) bits.push((repo.authors || []).join(", "));
-  document.getElementById("repo-meta").textContent = bits.join(" \u00b7 ");
-  var stack = document.getElementById("stack");
-  (repo.stack || []).forEach(function (s) { stack.appendChild(el("span", "chip", s)); });
-  document.getElementById("themebtn").addEventListener("click", function () {
+  // The hero is the question most likely to end the interview, not a stat row.
+  function hardest() {
+    var diff = { hard: 0, medium: 1, easy: 2 };
+    var kind = ["architecture", "inconsistency", "tradeoff", "weakness", "decision", "debugging", "dependency"];
+    return CARDS.slice().sort(function (a, b) {
+      var x = (diff[a.difficulty] === undefined ? 1 : diff[a.difficulty]);
+      var y = (diff[b.difficulty] === undefined ? 1 : diff[b.difficulty]);
+      if (x !== y) return x - y;
+      var i = kind.indexOf(a.type), j = kind.indexOf(b.type);
+      return (i < 0 ? 99 : i) - (j < 0 ? 99 : j);
+    })[0];
+  }
+  var wm = document.getElementById("wordmark");
+  wm.appendChild(el("span", null, repo.name || "repository"));
+  wm.appendChild(el("span", "sub", "  interview prep"));
+  document.title = (repo.name || "repository") + " interview prep";
+
+  var hero = document.getElementById("hero");
+  var top = hardest();
+  if (top) {
+    hero.appendChild(el("div", "lead", "the one that ends the interview"));
+    hero.appendChild(el("q", null, top.q));
+    if ((top.cites || []).length) {
+      var a = el("div", "anchor");
+      top.cites.forEach(function (c) { a.appendChild(el("span", null, c)); });
+      hero.appendChild(a);
+    }
+  } else {
+    hero.appendChild(el("div", "lead", "no cards in this pack"));
+  }
+
+  function readTheme() {
+    try { return localStorage.getItem("prep-theme"); } catch (e) { return null; }
+  }
+  var saved = readTheme();
+  if (saved) document.documentElement.setAttribute("data-theme", saved);
+  document.getElementById("theme").addEventListener("click", function () {
     var cur = document.documentElement.getAttribute("data-theme");
-    var dark = cur ? cur === "dark"
-      : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+    var dark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var next = dark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("prep-theme", next); } catch (e) { /* private mode */ }
   });
 
   var want = location.hash.slice(1);
-  select(panels[want] ? want : "report");
+  show(reg[want] ? want : "report");
 })();
 </script>
 </body>

@@ -107,14 +107,37 @@ function cardsMd(d) {
   return out.join("\n");
 }
 
+
+// IBM Plex, SIL OFL 1.1, bundled under assets/fonts (license sits alongside them).
+// Inlined as base64 so a generated pack stays one self-contained offline file.
+const FACES = [
+  ["plex-mono-400.woff2", "IBM Plex Mono", "400"],
+  ["plex-mono-600.woff2", "IBM Plex Mono", "600"],
+  ["plex-sans-var.woff2", "IBM Plex Sans", "100 700"],
+];
+
+function fontCss() {
+  const dir = join(HERE, "..", "assets", "fonts");
+  return FACES.map(([file, family, weight]) => {
+    const p = join(dir, file);
+    if (!existsSync(p)) die(`missing bundled font ${file}; expected it at ${p}`);
+    const b64 = readFileSync(p).toString("base64");
+    return `@font-face{font-family:"${family}";font-style:normal;font-weight:${weight};` +
+      `font-display:swap;src:url(data:font/woff2;base64,${b64}) format("woff2")}`;
+  }).join("\n");
+}
+
 function html(d) {
   // Escaping "<" stops "</script>" from closing the data block early.
   // JSON.parse turns \u003c back into "<", so the payload survives intact.
   const json = JSON.stringify(d).replace(/</g, "\\u003c");
   const tpl = readFileSync(join(HERE, "template.html"), "utf8");
-  if (!tpl.includes("__DATA__")) die("template.html has no __DATA__ placeholder");
-  // Function form: a literal replacement would let "$&" in the data expand.
-  return tpl.replace("__DATA__", () => json);
+  for (const slot of ["__DATA__", "__FONTS__"]) {
+    if (!tpl.includes(slot)) die(`template.html has no ${slot} placeholder`);
+  }
+  // Function form on both: a literal replacement expands dollar patterns.
+  const css = fontCss();
+  return tpl.replace("__FONTS__", () => css).replace("__DATA__", () => json);
 }
 
 
