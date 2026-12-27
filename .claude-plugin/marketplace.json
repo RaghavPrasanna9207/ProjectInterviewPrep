@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "interview-prep",
+  "description": "Interview prep generated from your own repositories.",
+  "owner": {
+    "name": "Raghav Prasanna",
+    "url": "https://github.com/RaghavPrasanna9207"
+  },
+  "plugins": [
+    {
+      "name": "interview-prep",
+      "description": "Builds a grounded study pack from a repo, then runs a mock technical interview on it.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

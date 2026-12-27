@@ -1,0 +1,13 @@
+{
+  "name": "interview-prep",
+  "version": "0.1.0",
+  "description": "Turn a repo you barely remember writing into interview prep: a grounded brief, mindmap, slide deck, flashcards, quiz and stats page, then a mock interview that grades your answers against the code.",
+  "author": {
+    "name": "Raghav Prasanna",
+    "url": "https://github.com/RaghavPrasanna9207"
+  },
+  "homepage": "https://github.com/RaghavPrasanna9207/ProjectInterviewPrep",
+  "repository": "https://github.com/RaghavPrasanna9207/ProjectInterviewPrep",
+  "license": "MIT",
+  "keywords": ["interview", "flashcards", "quiz", "onboarding", "code-comprehension"]
+}

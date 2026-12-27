@@ -1,0 +1,120 @@
+{
+  "repo": {
+    "name": "sample-app",
+    "stack": ["TypeScript", "Express", "Postgres"],
+    "commits": 42,
+    "authors": ["Test Author"],
+    "firstCommit": "2026-01-04",
+    "lastCommit": "2026-03-19",
+    "loc": 3180
+  },
+  "report": [
+    {
+      "heading": "What the service does",
+      "body": "Accepts signups over HTTP and writes them to Postgres.\nAuth is a signed cookie, not a JWT.",
+      "cites": ["src/routes/auth.ts:42", "src/db/users.ts:17"]
+    },
+    {
+      "heading": "Escaping torture section",
+      "body": "Contains </script> and <script>alert(\"x\")</script> and & and `backticks` and $& and $' on purpose.",
+      "cites": ["src/evil.ts:1"]
+    }
+  ],
+  "mindmap": {
+    "label": "sample-app",
+    "note": "HTTP API",
+    "children": [
+      {
+        "label": "routes",
+        "note": "entry points",
+        "cites": ["src/routes/auth.ts:1"],
+        "children": [
+          { "label": "POST /signup", "note": "creates a user", "cites": ["src/routes/auth.ts:42"], "children": [] },
+          { "label": "GET /me", "note": "reads the cookie", "cites": ["src/routes/auth.ts:88"], "children": [] }
+        ]
+      },
+      {
+        "label": "db",
+        "note": "node-postgres pool",
+        "cites": ["src/db/pool.ts:9"],
+        "children": [
+          { "label": "users table", "note": "email unique", "cites": ["migrations/001_users.sql:3"], "children": [] }
+        ]
+      }
+    ]
+  },
+  "slides": [
+    {
+      "title": "sample-app in one line",
+      "bullets": ["A signup API with cookie sessions", "TypeScript, Express, Postgres"],
+      "notes": "Lead with the problem, not the stack."
+    },
+    {
+      "title": "How a signup flows",
+      "bullets": ["POST /signup validates the body", "Password hashed with argon2", "Row inserted, cookie signed and set"],
+      "notes": "They will interrupt here. Let them."
+    }
+  ],
+  "cards": [
+    {
+      "id": "arch-01",
+      "type": "architecture",
+      "q": "Walk me through what happens when a user posts to /signup.",
+      "a": "The route validates the body, hashes the password with argon2, inserts a row, then signs a session cookie and returns 201.",
+      "cites": ["src/routes/auth.ts:42", "src/db/users.ts:17"],
+      "difficulty": "medium",
+      "distractors": [
+        "The route issues a JWT and stores nothing server side.",
+        "The request goes on a queue and a worker inserts the row.",
+        "Express writes the user straight to Redis and syncs to Postgres nightly."
+      ]
+    },
+    {
+      "id": "evil-01",
+      "type": "weakness",
+      "q": "Why is <script>alert(\"x\")</script> in this answer a problem? It also has & and </script>.",
+      "a": "Because unescaped text breaks the page. Includes $& and $` and $' to catch replacement bugs.",
+      "cites": ["src/evil.ts:1"],
+      "difficulty": "hard",
+      "distractors": []
+    },
+    {
+      "id": "dep-01",
+      "type": "dependency",
+      "q": "What does argon2 do here and what would you use instead?",
+      "a": "It hashes passwords with a memory-hard function. bcrypt is the usual alternative and is weaker against GPU attack.",
+      "cites": ["package.json:18", "src/auth/hash.ts:5"],
+      "difficulty": "easy",
+      "distractors": [
+        "It signs the session cookie; the alternative is cookie-parser.",
+        "It validates request bodies; the alternative is zod.",
+        "It pools database connections; the alternative is pgbouncer."
+      ]
+    }
+  ],
+  "stats": {
+    "deps": [
+      { "name": "express", "why": "HTTP routing, the whole API surface", "risk": "good" },
+      { "name": "argon2", "why": "password hashing", "risk": "good" },
+      { "name": "lodash", "why": "imported once for a deep clone", "risk": "warning" }
+    ],
+    "tests": { "files": 2, "framework": "vitest", "covered": false },
+    "hotspots": [
+      { "file": "src/routes/auth.ts", "loc": 420, "churn": 31 },
+      { "file": "src/db/users.ts", "loc": 180, "churn": 14 },
+      { "file": "src/index.ts", "loc": 60, "churn": 5 }
+    ],
+    "redFlags": [
+      { "what": "No tests cover the signup path", "where": "src/routes/auth.ts:42", "severity": "serious" },
+      { "what": "lodash imported for one deep clone", "where": "package.json:21", "severity": "warning" },
+      { "what": "Database URL committed with a default password", "where": ".env.example:2", "severity": "critical" }
+    ]
+  },
+  "gaps": [
+    {
+      "q": "Why Postgres rather than SQLite for this?",
+      "whyCodeCantAnswer": "The code shows the choice, never the reasoning.",
+      "hint": "Talk about concurrent writes and where you planned to deploy."
+    }
+  ]
+}

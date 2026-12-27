@@ -1,0 +1,157 @@
+#!/usr/bin/env node
+// Self-check for render.mjs. Run: node scripts/test_render.mjs
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const RENDER = join(HERE, "render.mjs");
+const FIXTURE = join(HERE, "..", "fixtures", "prep.sample.json");
+const out = mkdtempSync(join(tmpdir(), "prep-test-"));
+let failed = 0;
+
+function check(name, fn) {
+  try {
+    fn();
+    console.log("  ok   " + name);
+  } catch (e) {
+    failed++;
+    console.log("  FAIL " + name + "\n       " + e.message);
+  }
+}
+
+function allCites(doc) {
+  const found = new Set();
+  (function walk(n) {
+    if (Array.isArray(n)) return n.forEach(walk);
+    if (n && typeof n === "object") {
+      if (Array.isArray(n.cites)) n.cites.forEach((c) => found.add(c));
+      Object.values(n).forEach(walk);
+    }
+  })(doc);
+  return found;
+}
+
+const stdout = execFileSync(process.execPath, [RENDER, FIXTURE, out], { encoding: "utf8" });
+const html = readFileSync(join(out, "prep.html"), "utf8");
+const brief = readFileSync(join(out, "BRIEF.md"), "utf8");
+const cards = readFileSync(join(out, "cards.md"), "utf8");
+const src = JSON.parse(readFileSync(FIXTURE, "utf8"));
+
+console.log("render output:\n" + stdout.trim().replace(/^/gm, "  | "));
+console.log("checks:");
+
+check("writes all three files", () => {
+  assert.ok(html.length > 2000, "prep.html too small");
+  assert.ok(brief.includes("sample-app: interview brief"));
+  assert.ok(cards.includes("sample-app: question deck"));
+});
+
+check("no raw <script>alert can break out of the data block", () => {
+  assert.ok(!html.includes("<script>alert"), "found a raw <script>alert in the page");
+  const opens = html.match(/<script/g) || [];
+  assert.equal(opens.length, 2, `expected exactly 2 <script tags, found ${opens.length}`);
+});
+
+check("embedded payload round-trips byte for byte", () => {
+  const m = html.match(/<script type="application\/json" id="prep-data">([\s\S]*?)<\/script>/);
+  assert.ok(m, "data block not found");
+  // Catches both the \u003c escaping and the $& replacement hazard.
+  assert.deepEqual(JSON.parse(m[1]), src, "payload differs from source prep.json");
+});
+
+check("all six tabs are wired up", () => {
+  for (const id of ["report", "mindmap", "slides", "cards", "quiz", "stats"]) {
+    assert.ok(html.includes(`{ id: "${id}"`), `tab "${id}" missing from TABS`);
+  }
+  assert.ok(html.includes('panel-" + t.id'), "panel wiring missing");
+});
+
+check("every question reaches cards.md with its citations", () => {
+  for (const c of src.cards) {
+    assert.ok(cards.includes(c.q), `cards.md missing question ${c.id}`);
+    assert.ok(cards.includes(c.cites[0]), `cards.md missing citation for ${c.id}`);
+  }
+});
+
+check("gaps and red flags reach BRIEF.md", () => {
+  assert.ok(brief.includes(src.gaps[0].q), "gap question missing");
+  assert.ok(brief.includes("Database URL committed"), "critical red flag missing");
+  assert.ok(brief.includes("[critical]"), "severity label missing");
+});
+
+check("a missing required key fails loudly and names it", () => {
+  const bad = join(out, "bad.json");
+  const copy = JSON.parse(readFileSync(FIXTURE, "utf8"));
+  delete copy.stats;
+  writeFileSync(bad, JSON.stringify(copy));
+  try {
+    execFileSync(process.execPath, [RENDER, bad, out], { encoding: "utf8", stdio: "pipe" });
+    assert.fail("render exited 0 on a prep.json missing stats");
+  } catch (e) {
+    assert.equal(e.status, 1, `expected exit 1, got ${e.status}`);
+    assert.match(e.stderr, /missing required key "stats"/);
+  }
+});
+
+check("an uncited card is rejected", () => {
+  const bad = join(out, "uncited.json");
+  const copy = JSON.parse(readFileSync(FIXTURE, "utf8"));
+  copy.cards[0].cites = [];
+  writeFileSync(bad, JSON.stringify(copy));
+  try {
+    execFileSync(process.execPath, [RENDER, bad, out], { encoding: "utf8", stdio: "pipe" });
+    assert.fail("render accepted a card with no citations");
+  } catch (e) {
+    assert.match(e.stderr, /must cite file:line/);
+  }
+});
+
+// Build a throwaway tree holding every file the fixture cites, padded long enough.
+const repo = join(out, "fakerepo");
+const fixtureCites = allCites(src);
+for (const c of fixtureCites) {
+  const m = /^(.*):(\d+)$/.exec(c);
+  const f = join(repo, m[1]);
+  mkdirSync(dirname(f), { recursive: true });
+  writeFileSync(f, "x\n".repeat(Number(m[2]) + 1));
+}
+
+check("--verify accepts citations that resolve", () => {
+  const o = execFileSync(process.execPath, [RENDER, FIXTURE, out, "--verify", repo], { encoding: "utf8" });
+  assert.match(o, new RegExp(fixtureCites.size + " citations all resolve"));
+});
+
+check("--verify rejects a line past the end of a file", () => {
+  const bad = join(out, "overrun.json");
+  const copy = JSON.parse(readFileSync(FIXTURE, "utf8"));
+  copy.cards[0].cites = ["src/routes/auth.ts:99999"];
+  writeFileSync(bad, JSON.stringify(copy));
+  try {
+    execFileSync(process.execPath, [RENDER, bad, out, "--verify", repo], { encoding: "utf8", stdio: "pipe" });
+    assert.fail("render accepted a citation past the end of the file");
+  } catch (e) {
+    assert.equal(e.status, 1);
+    assert.match(e.stderr, /points past the end of the file/);
+  }
+});
+
+check("--verify rejects a citation to a file that is gone", () => {
+  const bad = join(out, "ghost.json");
+  const copy = JSON.parse(readFileSync(FIXTURE, "utf8"));
+  copy.cards[0].cites = ["src/deleted/gone.ts:3"];
+  writeFileSync(bad, JSON.stringify(copy));
+  try {
+    execFileSync(process.execPath, [RENDER, bad, out, "--verify", repo], { encoding: "utf8", stdio: "pipe" });
+    assert.fail("render accepted a citation to a missing file");
+  } catch (e) {
+    assert.match(e.stderr, /names a file that does not exist/);
+  }
+});
+
+rmSync(out, { recursive: true, force: true });
+console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");
+process.exit(failed ? 1 : 0);
