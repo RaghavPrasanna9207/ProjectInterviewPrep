@@ -148,9 +148,9 @@ h2 { font-family: var(--mono); font-weight: 600; font-size: 17px; letter-spacing
 .ref { font-family: var(--mono); font-size: 12px; color: var(--grounded); }
 
 /* ---- slides ---- */
-.deck { display: grid; grid-template-columns: 13ch minmax(0, 68ch); gap: 0 22px; }
-.deck .gut { border-right: 1px solid var(--rule); padding-right: 14px; text-align: right;
-  font-family: var(--mono); font-size: 12.5px; color: var(--ink-40); font-variant-numeric: tabular-nums; }
+.deck { max-width: 74ch; }
+.deck .seq { font-family: var(--mono); font-size: 12.5px; color: var(--ink-40);
+  font-variant-numeric: tabular-nums; margin-bottom: 14px; }
 .slide { min-height: 46vh; display: flex; flex-direction: column; justify-content: center; }
 .slide h2 { font-size: clamp(19px, 2.2vw, 26px); margin-bottom: 20px; line-height: 1.3; }
 .slide ul { margin: 0; padding-left: 20px; }
@@ -370,9 +370,8 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
     if (!S.length) { root.appendChild(blank("No slides.")); return; }
     var i = 0, notes = false;
     var deck = el("div", "deck");
-    var gut = el("div", "gut");
     var stage = el("div");
-    deck.appendChild(gut); deck.appendChild(stage);
+    deck.appendChild(stage);
     var bar = el("div", "controls");
     var prev = el("button", "btn", "prev"); prev.type = "button";
     var next = el("button", "btn", "next"); next.type = "button";
@@ -382,9 +381,9 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
 
     function draw() {
       var s = S[i];
-      gut.textContent = String(i + 1).padStart(2, "0");
       stage.textContent = "";
       var box = el("div", "slide");
+      box.appendChild(el("div", "seq", String(i + 1).padStart(2, "0") + " / " + String(S.length).padStart(2, "0")));
       box.appendChild(el("h2", null, s.title));
       if ((s.bullets || []).length) {
         var ul = el("ul");
