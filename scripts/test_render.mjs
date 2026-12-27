@@ -101,6 +101,14 @@ check("the card deck's prev and next buttons are wired", () => {
   assert.match(cards, /next\.addEventListener\("click"/, "next button not wired");
 });
 
+check("the quiz score is refreshed when an answer is given", () => {
+  const tpl = readFileSync(join(HERE, "..", "scripts", "template.html"), "utf8");
+  const quiz = tpl.slice(tpl.indexOf("function viewQuiz"), tpl.indexOf("function viewStats"));
+  const inClick = quiz.slice(quiz.indexOf('btn.addEventListener("click"'));
+  // Writing it only in draw() meant it always showed the pre-answer score.
+  assert.match(inClick, /tick\.textContent =/, "score not updated on answer");
+});
+
 check("the report keeps its sources on the right", () => {
   const tpl = readFileSync(join(HERE, "..", "scripts", "template.html"), "utf8");
   assert.match(tpl, /\.doc--right \{/, "doc--right rule missing");

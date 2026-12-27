@@ -193,14 +193,22 @@ h2 { font-family: var(--mono); font-weight: 600; font-size: 17px; letter-spacing
 
 /* ---- quiz ---- */
 .opt {
-  display: block; width: 100%; text-align: left; font: inherit; font-size: 15.5px;
-  background: none; color: var(--ink); border: 0; border-left: 2px solid var(--rule);
-  padding: 10px 0 10px 16px; margin-bottom: 4px; cursor: pointer;
+  display: flex; gap: 12px; width: 100%; text-align: left; font: inherit; font-size: 15px;
+  background: var(--paper-2); color: var(--ink);
+  border: 1px solid var(--rule); border-left: 3px solid var(--rule); border-radius: 3px;
+  padding: 13px 16px; margin-bottom: 7px; cursor: pointer;
 }
-.opt:hover:not(:disabled) { border-left-color: var(--ink-40); background: var(--paper-2); }
+.opt .mark {
+  font-family: var(--mono); font-size: 12.5px; color: var(--ink-40); flex: none;
+  width: 1.4em; line-height: 1.5;
+}
+.opt:hover:not(:disabled) { border-color: var(--ink-40); border-left-color: var(--ink); }
+.opt:hover:not(:disabled) .mark { color: var(--ink); }
 .opt:disabled { cursor: default; }
-.opt.is-right { border-left-color: var(--grounded); border-left-width: 3px; color: var(--grounded); }
-.opt.is-wrong { border-left-color: var(--flag); border-left-width: 3px; color: var(--flag); }
+.opt.is-right { border-left-color: var(--grounded); color: var(--grounded); }
+.opt.is-right .mark { color: var(--grounded); }
+.opt.is-wrong { border-left-color: var(--flag); color: var(--flag); }
+.opt.is-wrong .mark { color: var(--flag); }
 .verdict { font-family: var(--mono); font-size: 12.5px; margin-top: 18px; }
 .verdict.is-right { color: var(--grounded); }
 .verdict.is-wrong { color: var(--flag); }
@@ -561,10 +569,17 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
       ));
       var box = el("div");
       box.style.marginTop = "20px";
-      opts.forEach(function (o) {
-        var btn = el("button", "opt", o.t);
+      var answered = false;
+      opts.forEach(function (o, k) {
+        var btn = el("button", "opt");
         btn.type = "button";
+        btn.appendChild(el("span", "mark", "ABCD".charAt(k)));
+        btn.appendChild(el("span", null, o.t));
+        // Flag the element rather than comparing text: the letter is in textContent now.
+        btn._ok = o.ok;
         btn.addEventListener("click", function () {
+          if (answered) return;
+          answered = true;
           Array.prototype.forEach.call(box.children, function (x) { x.disabled = true; });
           var v = el("div", "verdict");
           if (o.ok) {
@@ -575,7 +590,7 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
             btn.classList.add("is-wrong");
             missed[c.type] = (missed[c.type] || 0) + 1;
             Array.prototype.forEach.call(box.children, function (x) {
-              if (x.textContent === c.a) x.classList.add("is-right");
+              if (x._ok) x.classList.add("is-right");
             });
             v.className = "verdict is-wrong";
             v.textContent = "Wrong. Read the cited lines before the interview.";
@@ -583,6 +598,9 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
           b.appendChild(v);
           // The proof only appears once the answer is locked in.
           fillGutter(g, c.cites);
+          // The counter was only written in draw(), so it always showed the
+          // score from before the answer.
+          tick.textContent = (i + 1) + " of " + run.length + ", score " + score;
           var nx = el("button", "btn", i === run.length - 1 ? "see score" : "next");
           nx.type = "button";
           nx.style.marginTop = "16px";
