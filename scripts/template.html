@@ -269,6 +269,14 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
 <script>
 (function () {
   "use strict";
+
+  // First, before any rendering: a saved theme must win before the first paint,
+  // otherwise a dark-preference machine flashes dark on every load.
+  try {
+    var saved = localStorage.getItem("prep-theme");
+    if (saved) document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) { /* private mode, fall back to the media query */ }
+
   var D = JSON.parse(document.getElementById("prep-data").textContent);
   var CARDS = D.cards || [];
 
@@ -821,11 +829,6 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
     hero.appendChild(el("div", "lead", "no cards in this pack"));
   }
 
-  function readTheme() {
-    try { return localStorage.getItem("prep-theme"); } catch (e) { return null; }
-  }
-  var saved = readTheme();
-  if (saved) document.documentElement.setAttribute("data-theme", saved);
   document.getElementById("theme").addEventListener("click", function () {
     var cur = document.documentElement.getAttribute("data-theme");
     var dark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
