@@ -70,13 +70,34 @@ check("embedded payload round-trips byte for byte", () => {
   assert.deepEqual(JSON.parse(m[1]), src, "payload differs from source prep.json");
 });
 
-check("all six tabs are wired up", () => {
-  for (const id of ["report", "mindmap", "slides", "cards", "quiz", "stats"]) {
+check("all seven tabs are wired up", () => {
+  for (const id of ["report", "mindmap", "flow", "slides", "cards", "quiz", "stats"]) {
     assert.ok(html.includes(`{ id: "${id}"`), `tab "${id}" missing from TABS`);
   }
   assert.ok(/"panel-" \+/.test(html), "panel wiring missing");
   assert.ok(!html.includes("__DATA__"), "__DATA__ placeholder was not filled");
   assert.ok(!html.includes("__FONTS__"), "__FONTS__ placeholder was not filled");
+});
+
+check("the flow map draws real lines and drops the tab without data", () => {
+  const tpl = readFileSync(join(HERE, "..", "scripts", "template.html"), "utf8");
+  // Boxes are HTML so the text stays selectable; only the connectors are SVG.
+  assert.match(tpl, /createElementNS/, "connectors are not real SVG");
+  assert.match(tpl, /marker-end/, "edges have no arrowhead");
+  assert.match(tpl, /getBoundingClientRect/, "geometry is not measured from layout");
+  // A repo with no runtime path worth drawing must not show an empty panel.
+  assert.match(tpl, /filter\(function \(v\) \{ return !v\.when \|\| v\.when\(\); \}\)/,
+    "views are not filtered on availability");
+  assert.ok(html.includes('"flow"'), "flow data did not reach the page");
+});
+
+check("flow nodes keep the citation rule", () => {
+  // Same rule as a card: a box that claims something points at a line.
+  const cited = src.flow.nodes.filter((n) => n.cites && n.cites.length);
+  assert.ok(cited.length >= 3, "fixture flow should exercise citations");
+  for (const n of cited) {
+    for (const c of n.cites) assert.match(c, /^.+:\d+$/, `bad citation on flow node ${n.id}`);
+  }
 });
 
 check("every question reaches cards.md with its citations", () => {

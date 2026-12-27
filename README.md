@@ -25,7 +25,7 @@ someone.
 | File | What it is |
 |------|------------|
 | `prep.json` | The source of truth. Everything else is generated from it. |
-| `prep.html` | Six tabs: Report, Mindmap, Slides, Cards, Quiz, Stats. |
+| `prep.html` | Seven tabs: Report, Mindmap, Flow, Slides, Cards, Quiz, Stats. |
 | `BRIEF.md` | The report as prose, for reading in a terminal. |
 | `cards.md` | The deck, greppable. |
 
@@ -139,7 +139,7 @@ skills/brief/SKILL.md           analyze a repo, author prep.json
 skills/brief/references/        the question taxonomy and the schema
 skills/drill/SKILL.md           mock interview from the pack
 scripts/render.mjs              prep.json -> BRIEF.md, cards.md, prep.html
-scripts/template.html           the six-view page
+scripts/template.html           the seven-view page
 assets/fonts/                   IBM Plex, inlined into every pack
 .claude-plugin/icon.png         listing icon
 ```

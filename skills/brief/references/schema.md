@@ -59,6 +59,33 @@ Depth three or four is the sweet spot: root, subsystems, units, detail.
 Do not mirror the report. The report is narrative order; the mindmap is
 structural shape. If they look the same, the mindmap is wasted.
 
+## flow (optional)
+
+A conceptual map of how the application works when someone uses it, drawn as
+boxes joined by lines. This is the counterpart to `mindmap`: the mindmap is the
+technical shape (files, modules, what contains what), the flow is what actually
+happens. Omit the key entirely when a repo has no meaningful runtime flow, such
+as a pure library of helpers.
+
+```json
+"flow": {
+  "lanes": ["request", "work", "storage"],
+  "nodes": [
+    { "id": "post", "label": "POST /signup", "lane": "request",
+      "note": "validates the body", "cites": ["src/routes/auth.ts:42"] }
+  ],
+  "edges": [ { "from": "post", "to": "hash", "label": "password" } ]
+}
+```
+
+`lanes` is ordered top to bottom and every node names one. Nodes inside a lane
+sit side by side in array order, so order them along the path the work takes.
+Edges join node ids; an edge may stay inside a lane or skip one.
+
+Keep it to about 8 nodes. A flow map with twenty boxes is a diagram nobody
+reads. Write the labels as things that happen ("sign session cookie"), not as
+file names, because this is the view for someone who has not read the code.
+
 ## slides
 
 Eight to ten slides answering "present this project in five minutes".

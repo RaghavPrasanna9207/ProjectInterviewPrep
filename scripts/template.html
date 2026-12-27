@@ -251,6 +251,65 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
   .masthead, main { padding-left: 18px; padding-right: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---- flow map: boxes and lines, how the thing works in use ---- */
+.flow-wrap { position: relative; }
+.flow-scroll { overflow-x: auto; overflow-y: hidden; }
+.flow-canvas { position: relative; min-width: 520px; padding: 2px 72px 26px 0; }
+.flow-lines { position: absolute; left: 0; top: 0; z-index: 0; overflow: visible; }
+.flow-link { fill: none; stroke: var(--ink-40); stroke-width: 1; }
+.flow-link.is-skip { stroke-dasharray: 3 4; }
+.flow-arrow { fill: var(--ink-40); stroke: none; }
+.flow-lane {
+  position: relative; z-index: 1; display: flex; align-items: flex-start;
+  gap: 16px; padding: 18px 0;
+}
+.flow-lane + .flow-lane { border-top: 1px solid var(--ink-12); }
+.flow-lane-name {
+  flex: 0 0 96px; padding-top: 8px; font-family: var(--mono); font-size: 11px;
+  line-height: 1.3; color: var(--ink-40); text-align: right; overflow-wrap: break-word;
+}
+/* No align-items: boxes stretch to equal height, which is what lets two
+   neighbours in a lane share a centre line for the straight-across router. */
+.flow-row { flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 18px 34px; }
+.flow-node {
+  box-sizing: border-box; min-width: 150px; max-width: 220px; padding: 9px 11px 10px;
+  background: var(--paper-2); border: 1px solid var(--rule); border-radius: 2px;
+  transition: border-color .15s linear;
+}
+.flow-node:hover { border-color: var(--ink-40); }
+.flow-node-label {
+  font-family: var(--mono); font-size: 13px; line-height: 1.35; color: var(--ink);
+  overflow-wrap: break-word;
+}
+.flow-node-note {
+  margin-top: 5px; font-family: var(--sans); font-size: 12.5px; line-height: 1.4;
+  color: var(--ink-60); overflow-wrap: break-word;
+}
+.flow-node-cites { margin-top: 7px; padding-top: 5px; border-top: 1px solid var(--ink-12); }
+.flow-node-cite {
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.5; color: var(--grounded);
+  overflow-wrap: break-word;
+}
+.flow-labels {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 3;
+  pointer-events: none;
+}
+.flow-edge-label {
+  position: absolute; transform: translate(-50%, -50%); padding: 1px 5px;
+  background: var(--paper); border-radius: 2px; font-family: var(--mono);
+  font-size: 10.5px; line-height: 1.4; color: var(--ink-60); white-space: nowrap;
+}
+/* The SVG is aria-hidden, so the connections are listed for a screen reader. */
+.flow-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; list-style: none;
+}
+@media (prefers-reduced-motion: reduce) { .flow-node { transition: none; } }
+@media (max-width: 620px) {
+  .flow-lane { display: block; }
+  .flow-lane-name { padding: 0 0 8px; text-align: left; }
+}
 </style>
 </head>
 <body>
@@ -726,14 +785,345 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
   }
 
   // ---- shell -----------------------------------------------------------
+  // ---- flow map -----------------------------------------------------------
+  // The mindmap is the technical shape. This is what happens when someone
+  // uses the thing: boxes in lanes, joined by lines that never cross a box.
+
+  var FLOW_NS = "http://www.w3.org/2000/svg";
+  var flowRelayout = null;
+  var flowBound = false;
+  var flowTimer = null;
+  var flowSeq = 0;
+
+  function flowSvgEl(name) { return document.createElementNS(FLOW_NS, name); }
+
+  function flowLen(a, b) {
+    var dx = b[0] - a[0], dy = b[1] - a[1];
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function flowToward(p, q, d) {
+    var len = flowLen(p, q);
+    if (len < 0.001) return [p[0], p[1]];
+    return [p[0] + (q[0] - p[0]) * d / len, p[1] + (q[1] - p[1]) * d / len];
+  }
+
+  function flowNum(v) { return Math.round(v * 10) / 10; }
+
+  // Drop repeated points, so a zero-length last segment never leaves the
+  // arrowhead without a direction to point in.
+  function flowClean(pts) {
+    var out = [], i;
+    for (i = 0; i < pts.length; i++) {
+      if (!out.length || flowLen(out[out.length - 1], pts[i]) > 0.5) out.push(pts[i]);
+    }
+    return out;
+  }
+
+  function flowPath(pts, radius) {
+    var p = flowClean(pts), i, p0, p1, p2, r, a, b, last, d;
+    if (p.length < 2) return "";
+    d = "M " + flowNum(p[0][0]) + " " + flowNum(p[0][1]);
+    for (i = 1; i < p.length - 1; i++) {
+      p0 = p[i - 1]; p1 = p[i]; p2 = p[i + 1];
+      r = Math.min(radius, flowLen(p0, p1) / 2, flowLen(p1, p2) / 2);
+      a = flowToward(p1, p0, r);
+      b = flowToward(p1, p2, r);
+      d += " L " + flowNum(a[0]) + " " + flowNum(a[1]) +
+           " Q " + flowNum(p1[0]) + " " + flowNum(p1[1]) +
+           " " + flowNum(b[0]) + " " + flowNum(b[1]);
+    }
+    last = p[p.length - 1];
+    return d + " L " + flowNum(last[0]) + " " + flowNum(last[1]);
+  }
+
+  function flowLabelPoint(pts) {
+    var p = flowClean(pts), i, len, isH, horiz = false, best = -1, bi = 1;
+    if (!p.length) return [0, 0];
+    if (p.length < 2) return [p[0][0], p[0][1]];
+    for (i = 1; i < p.length; i++) {
+      len = flowLen(p[i - 1], p[i]);
+      isH = Math.abs(p[i][0] - p[i - 1][0]) > Math.abs(p[i][1] - p[i - 1][1]);
+      if ((isH && !horiz) || (isH === horiz && len > best)) {
+        best = len; bi = i; if (isH) horiz = true;
+      }
+    }
+    return [(p[bi][0] + p[bi - 1][0]) / 2, (p[bi][1] + p[bi - 1][1]) / 2];
+  }
+
+  function hasFlow() {
+    return !!(D.flow && D.flow.nodes && D.flow.nodes.length);
+  }
+
+  function viewFlow(root) {
+    if (!hasFlow()) return false;
+    var flow = D.flow;
+
+    var i, j, q, c, n, key, row, keys, lane, node, cites, edge, tag;
+    var lanes = [], laneAt = {};
+
+    function laneKey(v) { return "k" + (v === null || v === undefined ? "" : String(v)); }
+    function addLane(v) {
+      var k = laneKey(v);
+      if (!laneAt.hasOwnProperty(k)) {
+        laneAt[k] = lanes.length;
+        lanes.push(v === null || v === undefined ? "" : String(v));
+      }
+    }
+
+    // Declared lane order first, then any lane only a node names.
+    if (flow.lanes && flow.lanes.length) {
+      for (i = 0; i < flow.lanes.length; i++) addLane(flow.lanes[i]);
+    }
+    var list = [];
+    for (i = 0; i < flow.nodes.length; i++) {
+      n = flow.nodes[i];
+      if (n && n.id !== null && n.id !== undefined) { list.push(n); addLane(n.lane); }
+    }
+    if (!list.length) return false;
+
+    var wrap = el("div", "flow-wrap");
+    var scroll = el("div", "flow-scroll");
+    var canvas = el("div", "flow-canvas");
+
+    flowSeq++;
+    var arrowId = "flowArrow" + flowSeq;
+    var svg = flowSvgEl("svg");
+    svg.setAttribute("class", "flow-lines");
+    svg.setAttribute("aria-hidden", "true");
+    var defs = flowSvgEl("defs");
+    var marker = flowSvgEl("marker");
+    marker.setAttribute("id", arrowId);
+    marker.setAttribute("viewBox", "0 0 8 8");
+    marker.setAttribute("refX", "7");
+    marker.setAttribute("refY", "4");
+    marker.setAttribute("markerWidth", "8");
+    marker.setAttribute("markerHeight", "8");
+    marker.setAttribute("markerUnits", "userSpaceOnUse");
+    marker.setAttribute("orient", "auto");
+    var head = flowSvgEl("path");
+    head.setAttribute("class", "flow-arrow");
+    head.setAttribute("d", "M 0 1 L 7 4 L 0 7 Z");
+    marker.appendChild(head);
+    defs.appendChild(marker);
+    svg.appendChild(defs);
+    canvas.appendChild(svg);
+
+    var boxes = {}, laneOf = {}, slot = {}, caption = {};
+    var rows = 0;
+
+    for (i = 0; i < lanes.length; i++) {
+      row = el("div", "flow-row");
+      keys = [];
+      for (j = 0; j < list.length; j++) {
+        n = list[j];
+        if (laneAt[laneKey(n.lane)] !== i) continue;
+        key = "n" + n.id;
+        if (boxes.hasOwnProperty(key)) continue;
+        tag = n.label === null || n.label === undefined ? String(n.id) : String(n.label);
+        node = el("div", "flow-node");
+        node.appendChild(el("div", "flow-node-label", tag));
+        if (n.note) node.appendChild(el("div", "flow-node-note", String(n.note)));
+        if (n.cites && n.cites.length) {
+          cites = el("div", "flow-node-cites");
+          for (c = 0; c < n.cites.length; c++) {
+            cites.appendChild(el("div", "flow-node-cite", String(n.cites[c])));
+          }
+          node.appendChild(cites);
+        }
+        row.appendChild(node);
+        boxes[key] = node;
+        caption[key] = tag;
+        keys.push(key);
+      }
+      if (!keys.length) continue;
+      for (q = 0; q < keys.length; q++) { laneOf[keys[q]] = rows; slot[keys[q]] = q; }
+      rows++;
+      lane = el("div", "flow-lane");
+      lane.appendChild(el("div", "flow-lane-name", lanes[i]));
+      lane.appendChild(row);
+      canvas.appendChild(lane);
+    }
+
+    var labels = el("div", "flow-labels");
+    canvas.appendChild(labels);
+
+    var edges = [];
+    var sr = el("ul", "flow-sr");
+    var raw = flow.edges && flow.edges.length ? flow.edges : [];
+    for (i = 0; i < raw.length; i++) {
+      edge = raw[i];
+      if (!edge) continue;
+      var from = "n" + edge.from, to = "n" + edge.to;
+      if (from === to) continue;
+      if (!boxes.hasOwnProperty(from) || !boxes.hasOwnProperty(to)) continue;
+      var line = flowSvgEl("path");
+      line.setAttribute("class", "flow-link");
+      line.setAttribute("marker-end", "url(#" + arrowId + ")");
+      svg.appendChild(line);
+      var text = edge.label ? String(edge.label) : "";
+      var span = null;
+      if (text) {
+        span = el("span", "flow-edge-label", text);
+        labels.appendChild(span);
+      }
+      edges.push({ from: from, to: to, path: line, label: span });
+      sr.appendChild(el("li", null, caption[from] + " to " + caption[to] + (text ? " (" + text + ")" : "")));
+    }
+
+    function layout() {
+      var w = canvas.offsetWidth, h = canvas.offsetHeight;
+      if (!w || !h) return;
+      var cr = canvas.getBoundingClientRect();
+      var sc = cr.width ? w / cr.width : 1;
+
+      svg.setAttribute("width", String(w));
+      svg.setAttribute("height", String(h));
+      svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+
+      var m = {}, laneBot = [], laneTop = [], right = 0, k, r, li;
+      for (k in boxes) {
+        if (!boxes.hasOwnProperty(k)) continue;
+        r = boxes[k].getBoundingClientRect();
+        m[k] = {
+          l: (r.left - cr.left) * sc, t: (r.top - cr.top) * sc,
+          r: (r.right - cr.left) * sc, b: (r.bottom - cr.top) * sc,
+          cx: (r.left - cr.left + r.width / 2) * sc,
+          cy: (r.top - cr.top + r.height / 2) * sc
+        };
+        if (m[k].r > right) right = m[k].r;
+        li = laneOf[k];
+        if (laneBot[li] === undefined || m[k].b > laneBot[li]) laneBot[li] = m[k].b;
+        if (laneTop[li] === undefined || m[k].t < laneTop[li]) laneTop[li] = m[k].t;
+      }
+
+      var TIP = 3, GAP = 12, STEP = 9, RAD = 6, side = 0, marks = [], chan = {};
+      var e, A, B, dl, pts, d, lp, mid, x1, y1, x2, y2, chX, ya, yb;
+
+      // A line crossing the band between two lanes takes its own slot in it,
+      // so two edges never land on the same horizontal run.
+      function band(above) {
+        var ck = "g" + above;
+        var used = chan.hasOwnProperty(ck) ? chan[ck] : 0;
+        chan[ck] = used + 1;
+        if (above < 0) return laneTop[0] - GAP - (used % 2) * 6;
+        return laneBot[above] + GAP + (used % 3) * STEP;
+      }
+
+      for (i = 0; i < edges.length; i++) {
+        e = edges[i];
+        A = m[e.from]; B = m[e.to];
+        dl = laneOf[e.to] - laneOf[e.from];
+        pts = null; d = ""; lp = null;
+
+        if (dl === 0) {
+          if (!e.label && Math.abs(A.cy - B.cy) < 4 && Math.abs(slot[e.from] - slot[e.to]) === 1) {
+            pts = B.l >= A.r
+              ? [[A.r, A.cy], [B.l - TIP, B.cy]]
+              : [[A.l, A.cy], [B.r + TIP, B.cy]];
+          } else {
+            ya = band(laneOf[e.from]);
+            pts = [[A.cx, A.b], [A.cx, ya], [B.cx, ya], [B.cx, B.b + TIP]];
+          }
+        } else if (dl === 1 || dl === -1) {
+          x1 = A.cx; x2 = B.cx;
+          y1 = dl === 1 ? A.b : A.t;
+          y2 = dl === 1 ? B.t - TIP : B.b + TIP;
+          mid = (y1 + y2) / 2;
+          if (Math.abs(x1 - x2) < 2) {
+            d = "M " + flowNum(x1) + " " + flowNum(y1) + " L " + flowNum(x2) + " " + flowNum(y2);
+          } else {
+            d = "M " + flowNum(x1) + " " + flowNum(y1) +
+                " C " + flowNum(x1) + " " + flowNum(mid) +
+                " " + flowNum(x2) + " " + flowNum(mid) +
+                " " + flowNum(x2) + " " + flowNum(y2);
+          }
+          lp = [(x1 + x2) / 2, mid];
+        } else {
+          // Skips a lane: out into a band, down a margin channel clear of every
+          // box, back in through the band above the target.
+          e.path.setAttribute("class", "flow-link is-skip");
+          chX = right + 24 + (side % 4) * 13;
+          side++;
+          if (dl > 0) {
+            ya = band(laneOf[e.from]);
+            yb = band(laneOf[e.to] - 1);
+            pts = [[A.cx, A.b], [A.cx, ya], [chX, ya], [chX, yb], [B.cx, yb], [B.cx, B.t - TIP]];
+          } else {
+            ya = band(laneOf[e.from] - 1);
+            yb = band(laneOf[e.to]);
+            pts = [[A.cx, A.t], [A.cx, ya], [chX, ya], [chX, yb], [B.cx, yb], [B.cx, B.b + TIP]];
+          }
+        }
+
+        if (pts) { d = flowPath(pts, RAD); lp = flowLabelPoint(pts); }
+        e.path.setAttribute("d", d);
+        if (e.label && lp) {
+          marks.push({ el: e.label, x: lp[0], y: lp[1], y0: lp[1],
+                       w: e.label.offsetWidth, h: e.label.offsetHeight });
+        }
+      }
+
+      // ponytail: greedy O(n^2) nudge so two labels in one band stay legible,
+      // within 15px of the line; a real solver only if graphs get bigger.
+      var pass, moved, a2, b2, pi, pj, up, down, y;
+      for (pass = 0; pass < 3; pass++) {
+        moved = false;
+        for (pi = 1; pi < marks.length; pi++) {
+          a2 = marks[pi];
+          for (pj = 0; pj < pi; pj++) {
+            b2 = marks[pj];
+            if (Math.abs(a2.x - b2.x) >= (a2.w + b2.w) / 2 + 4) continue;
+            if (Math.abs(a2.y - b2.y) >= (a2.h + b2.h) / 2 + 2) continue;
+            down = b2.y + (a2.h + b2.h) / 2 + 2;
+            up = b2.y - (a2.h + b2.h) / 2 - 2;
+            y = Math.abs(down - a2.y) <= Math.abs(up - a2.y) ? down : up;
+            if (Math.abs(y - a2.y0) > 15) continue;
+            a2.y = y;
+            moved = true;
+          }
+        }
+        if (!moved) break;
+      }
+      for (pi = 0; pi < marks.length; pi++) {
+        marks[pi].el.style.left = flowNum(marks[pi].x) + "px";
+        marks[pi].el.style.top = flowNum(marks[pi].y) + "px";
+      }
+    }
+
+    scroll.appendChild(canvas);
+    wrap.appendChild(scroll);
+    if (sr.firstChild) wrap.appendChild(sr);
+    root.appendChild(wrap);
+
+    flowRelayout = layout;
+    if (!flowBound) {
+      flowBound = true;
+      window.addEventListener("resize", function () {
+        if (flowTimer) clearTimeout(flowTimer);
+        flowTimer = setTimeout(function () {
+          if (flowRelayout) flowRelayout();
+        }, 120);
+      });
+    }
+
+    layout();
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function () { layout(); });
+    }
+    return true;
+  }
+
   var VIEWS = [
     { id: "report", label: "report", fn: viewReport, tally: function () { return (D.report || []).length; } },
     { id: "mindmap", label: "mindmap", fn: viewMindmap, tally: function () { return ""; } },
+    { id: "flow", label: "flow", fn: viewFlow, when: hasFlow,
+      tally: function () { return D.flow.nodes.length; } },
     { id: "slides", label: "slides", fn: viewSlides, tally: function () { return (D.slides || []).length; } },
     { id: "cards", label: "cards", fn: viewCards, tally: function () { return CARDS.length; } },
     { id: "quiz", label: "quiz", fn: viewQuiz, tally: function () { return quizPool().length; } },
     { id: "stats", label: "stats", fn: viewStats, tally: function () { return ""; } }
-  ];
+  ].filter(function (v) { return !v.when || v.when(); });
   var rail = document.getElementById("rail");
   var main = document.getElementById("main");
   var reg = {}, current = null;
@@ -790,6 +1180,7 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
       e.panel.hidden = !on;
       if (on && !e.built) { e.spec.fn(e.panel); e.built = true; }
     });
+    if (id === "flow" && flowRelayout) flowRelayout();
     if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
   }
   document.addEventListener("keydown", function (e) {

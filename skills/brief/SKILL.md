@@ -104,11 +104,14 @@ Order of work, because later parts depend on earlier ones:
 2. `report`, five to eight sections. This is where you work out what the system
    actually does; the rest gets easier once it is written.
 3. `mindmap`, structural shape, not the report's narrative order.
-4. `cards`, 25 to 40, every one cited, all seven types where the repo allows.
-5. `distractors` for every card that can carry three real ones.
-6. `stats` from the cheap pass plus what you found reading.
-7. `gaps`, the questions no file answers.
-8. `slides`, eight to ten, written last because by now you know the project.
+4. `flow`, what happens when someone uses the thing, in lanes. Different from
+   the mindmap on purpose: boxes are events and steps, not files. Skip it if
+   the repo has no runtime path worth drawing.
+5. `cards`, 25 to 40, every one cited, all seven types where the repo allows.
+6. `distractors` for every card that can carry three real ones.
+7. `stats` from the cheap pass plus what you found reading.
+8. `gaps`, the questions no file answers.
+9. `slides`, eight to ten, written last because by now you know the project.
 
 Cite as you read, not from memory. The renderer checks every citation in step
 5 and refuses to build if one does not resolve, so a guessed line number costs
@@ -150,8 +153,8 @@ ignore.
 
 Tell the user:
 
-- the full path to `prep.html` and that opening it in a browser gives all six
-  views
+- the full path to `prep.html` and that opening it in a browser gives all
+  seven views
 - counts: cards, how many are quizzable, gaps, red flags
 - the two or three red flags that matter most, in one line each
 - that `/interview-prep:drill` runs a spoken mock interview from the same pack

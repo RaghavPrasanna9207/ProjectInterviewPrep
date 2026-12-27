@@ -16,7 +16,7 @@ One `skills/` tree serves both agents. Claude Code auto-discovers
 - `skills/drill/` runs the mock interview
 - `scripts/render.mjs` turns `prep.json` into `BRIEF.md`, `cards.md` and
   `prep.html`
-- `scripts/template.html` is the six-tab page with a `__DATA__` placeholder
+- `scripts/template.html` is the seven-tab page with a `__DATA__` placeholder
 
 ## Rules when changing this
 
