@@ -117,6 +117,10 @@ main { padding: 26px 28px 90px; min-width: 0; }
   font-family: var(--mono); font-size: 12.5px; line-height: 1.75;
 }
 .doc > .bod { padding: 0 0 34px; min-width: 0; }
+.doc--right { grid-template-columns: minmax(0, 68ch) 13ch; }
+.doc--right > .gut { border-right: 0; border-left: 1px solid var(--rule);
+  padding: 2px 0 34px 14px; text-align: left; }
+.doc--right > .gut .file { text-align: left; }
 .doc > .bod:last-child, .doc > .gut:last-of-type { padding-bottom: 6px; }
 .gut .file { display: block; color: var(--ink-40); font-size: 11.5px; text-align: left;
   line-height: 1.45; margin-top: 7px; word-break: normal; overflow-wrap: break-word; }
@@ -289,19 +293,18 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
 
   // ---- report ----------------------------------------------------------
   function viewReport(root) {
-    var doc = el("div", "doc");
+    var doc = el("div", "doc doc--right");
     (D.report || []).forEach(function (s) {
-      doc.appendChild(gutter(s.cites));
       var b = body();
       b.appendChild(el("h2", null, s.heading));
       String(s.body || "").split(/\n{2,}/).forEach(function (para) {
         b.appendChild(el("p", null, para));
       });
       doc.appendChild(b);
+      doc.appendChild(gutter(s.cites));
     });
     var gaps = D.gaps || [];
     if (gaps.length) {
-      doc.appendChild(gutter([], "gaps"));
       var gb = body();
       var h = el("h2", null, "No file answers these");
       h.className = "is-gapc";
@@ -316,6 +319,7 @@ td.path { font-family: var(--mono); font-size: 12px; color: var(--grounded); ove
         gb.appendChild(wrap);
       });
       doc.appendChild(gb);
+      doc.appendChild(gutter([], "gaps"));
     }
     if (!doc.children.length) doc.appendChild(blank("No report sections."));
     root.appendChild(doc);

@@ -92,6 +92,13 @@ check("gaps and red flags reach BRIEF.md", () => {
   assert.ok(brief.includes("[critical]"), "severity label missing");
 });
 
+check("the report keeps its sources on the right", () => {
+  const tpl = readFileSync(join(HERE, "..", "scripts", "template.html"), "utf8");
+  assert.match(tpl, /\.doc--right \{/, "doc--right rule missing");
+  const rep = tpl.slice(tpl.indexOf("function viewReport"), tpl.indexOf("function viewMindmap"));
+  assert.match(rep, /el\("div", "doc doc--right"\)/, "report not using the right-hand gutter");
+});
+
 check("a missing required key fails loudly and names it", () => {
   const bad = join(out, "bad.json");
   const copy = JSON.parse(readFileSync(FIXTURE, "utf8"));
