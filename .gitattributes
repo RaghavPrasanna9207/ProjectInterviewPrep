@@ -1,0 +1,3 @@
+# sh runs the pre-push hook. Git Bash tolerates a CRLF checkout, other shells
+# fail on the carriage return, so keep the hook LF whatever core.autocrlf says.
+scripts/githooks/* text eol=lf
