@@ -58,7 +58,16 @@ git log --format='%an' | sort -u                   # authors
 git log --reverse --format='%ad' --date=short | head -1   # first commit
 git log -1 --format='%ad' --date=short             # last commit
 git log --format= --name-only | sort | uniq -c | sort -rn | head -12   # churn
+git rev-parse --is-shallow-repository              # true in URL mode
 ```
+
+When that last command prints `true` you are reading a clone cut off at depth
+50, so leave `commits` and `firstCommit` out of `repo` entirely: counting the
+commits in a shallow clone measures the clone. Say so in the final message.
+`lastCommit` is still correct, and the author list and churn counts describe
+recent history rather than the whole project, which is worth a sentence in the
+report rather than silence. The renderer warns if a pack claims either field
+while `--verify` points at a shallow clone.
 
 Then read, whichever exist: `package.json`, `requirements.txt`,
 `pyproject.toml`, `go.mod`, `Cargo.toml`, `Gemfile`, `pom.xml`, plus `README`,

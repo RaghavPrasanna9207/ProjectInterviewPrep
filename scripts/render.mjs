@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Renders prep.json into BRIEF.md, cards.md and prep.html.
 // Usage: node render.mjs <prep.json> [outDir]
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -171,6 +172,32 @@ function verifyCites(d, root) {
   return all.size;
 }
 
+// URL mode clones at depth 50, so a commit count or a first-commit date read
+// off that clone describes the clone and not the project. The skill is told to
+// omit them; this catches the pack where it did not.
+function warnIfShallow(d, root) {
+  let shallow;
+  try {
+    shallow = execFileSync("git", ["-C", root, "rev-parse", "--is-shallow-repository"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return; // not a git repo, or no git on PATH: nothing to say
+  }
+  if (shallow !== "true") return;
+  const claimed = ["commits", "firstCommit"].filter((k) => d.repo[k]);
+  if (!claimed.length) return;
+  console.error(
+    `render: warning: ${root} is a shallow clone, so ` +
+      claimed.map((k) => "repo." + k).join(" and ") +
+      (claimed.length > 1 ? " describe" : " describes") +
+      " the clone's depth rather than the project. Omit " +
+      (claimed.length > 1 ? "them" : "it") +
+      ", or re-run against a full history."
+  );
+}
+
 const argv = process.argv.slice(2);
 const vi = argv.indexOf("--verify");
 const verifyRoot = vi >= 0 ? argv.splice(vi, 2)[1] : null;
@@ -188,6 +215,7 @@ try {
 }
 validate(data);
 const citeCount = verifyRoot ? verifyCites(data, resolve(verifyRoot)) : 0;
+if (verifyRoot) warnIfShallow(data, resolve(verifyRoot));
 
 const written = [
   ["BRIEF.md", briefMd(data)],

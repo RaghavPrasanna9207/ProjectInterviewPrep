@@ -31,6 +31,11 @@ be present. Use an empty array where a section genuinely has nothing.
 field is optional. Omit what you cannot determine rather than guessing. The
 header shows a dash for a missing count.
 
+Against a shallow clone, which is what URL mode analyzes, omit `commits` and
+`firstCommit`. Both measure the clone's depth rather than the project, and a
+wrong project age in front of an interviewer is worse than a blank. Running
+`render.mjs --verify` against a shallow clone warns when a pack states either.
+
 ## report
 
 An array of sections, rendered in order in the Report tab and `BRIEF.md`.

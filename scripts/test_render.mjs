@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Self-check for render.mjs. Run: node scripts/test_render.mjs
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -210,6 +210,54 @@ check("--verify rejects a citation to a file that is gone", () => {
     assert.match(e.stderr, /names a file that does not exist/);
   }
 });
+
+// A shallow clone, which is what URL mode analyzes: the cited files plus the
+// marker file git reads for --is-shallow-repository.
+const shallowRepo = join(out, "shallowrepo");
+let gitAvailable = true;
+for (const c of fixtureCites) {
+  const m = /^(.*):(\d+)$/.exec(c);
+  const f = join(shallowRepo, m[1]);
+  mkdirSync(dirname(f), { recursive: true });
+  writeFileSync(f, "x\n".repeat(Number(m[2]) + 1));
+}
+try {
+  execFileSync("git", ["-C", shallowRepo, "init", "-q"], { stdio: "ignore" });
+  writeFileSync(join(shallowRepo, ".git", "shallow"), "");
+} catch {
+  gitAvailable = false;
+}
+
+if (!gitAvailable) {
+  console.log("  skip shallow-clone checks: no git on PATH");
+} else {
+  check("--verify warns when a shallow clone is given a commit count and a start date", () => {
+    const dated = join(out, "dated.json");
+    const copy = JSON.parse(readFileSync(FIXTURE, "utf8"));
+    copy.repo.commits = 50;
+    copy.repo.firstCommit = "2020-11-08";
+    writeFileSync(dated, JSON.stringify(copy));
+    const r = spawnSync(process.execPath, [RENDER, dated, out, "--verify", shallowRepo], {
+      encoding: "utf8",
+    });
+    assert.equal(r.status, 0, "a shallow clone is a warning, not a failure");
+    assert.match(r.stderr, /shallow clone/);
+    assert.match(r.stderr, /repo\.commits and repo\.firstCommit/);
+  });
+
+  check("--verify stays quiet when those fields are omitted", () => {
+    const undated = join(out, "undated.json");
+    const copy = JSON.parse(readFileSync(FIXTURE, "utf8"));
+    delete copy.repo.commits;
+    delete copy.repo.firstCommit;
+    writeFileSync(undated, JSON.stringify(copy));
+    const r = spawnSync(process.execPath, [RENDER, undated, out, "--verify", shallowRepo], {
+      encoding: "utf8",
+    });
+    assert.equal(r.status, 0);
+    assert.doesNotMatch(r.stderr, /shallow/);
+  });
+}
 
 rmSync(out, { recursive: true, force: true });
 console.log(failed ? `\n${failed} check(s) failed` : "\nall checks passed");
