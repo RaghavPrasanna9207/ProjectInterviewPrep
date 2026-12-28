@@ -152,11 +152,21 @@ regenerated from `prep.json` every run.
 
 ## 6. Keep it out of the user's commits
 
-Append `interview-prep/` to the repo's `.gitignore`. Create the file if it is
-absent. Skip if the entry is already there. Do not touch anything else in it.
+Append the output directory to the `.gitignore` of whichever repository now
+contains it. Create the file if it is absent. Skip if the entry is already
+there. Do not touch anything else in it.
 
-For URL mode the output is outside the analyzed repo, so there is nothing to
-ignore.
+- Current-directory mode: append `interview-prep/` to the repo you analyzed.
+- URL mode: the pack sits outside the analyzed repo, but it has landed in the
+  directory you were invoked from, and that is often a repository of the
+  user's own. Append `interview-prep-<reponame>/` to its `.gitignore`.
+
+```bash
+git rev-parse --show-toplevel   # the repo the pack landed in, or an error
+```
+
+If that errors, the pack is not inside a repository and there is nothing to do.
+Skipping this leaves four generated files staged by the next `git add -A`.
 
 ## 7. Report back
 
