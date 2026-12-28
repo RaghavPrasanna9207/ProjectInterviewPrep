@@ -40,6 +40,12 @@ Run `node scripts/test_render.mjs` after touching the renderer or the template.
 Both skills must work under Codex, which substitutes neither `$ARGUMENTS` nor
 `${CLAUDE_PLUGIN_ROOT}`. Each skill already has a fallback for both. Keep them.
 
+The renderer fallback is `../../scripts/render.mjs`, resolved from the skill
+directory, so every install has to keep `scripts` and `assets` two levels above
+the skill. Copying only `skills/brief` and `skills/drill` leaves the renderer
+behind, and the failure arrives after the whole analysis is done. The README
+Codex section copies all four for that reason.
+
 ## Releasing
 
 Every shipped change needs a new `version` in `.claude-plugin/plugin.json`, and

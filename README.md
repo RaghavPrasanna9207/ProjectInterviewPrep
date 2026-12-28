@@ -84,9 +84,17 @@ wide:
 mkdir -p ~/.agents/skills
 cp -r /path/to/ProjectInterviewPrep/skills/brief ~/.agents/skills/
 cp -r /path/to/ProjectInterviewPrep/skills/drill ~/.agents/skills/
+cp -r /path/to/ProjectInterviewPrep/scripts /path/to/ProjectInterviewPrep/assets ~/.agents/
 ```
 
-Per repository, commit them to `.agents/skills/` in that repo instead.
+Copy `scripts` and `assets` as well, not just the two skill directories.
+Codex does not substitute `${CLAUDE_PLUGIN_ROOT}`, so the skills fall back to
+`../../scripts/render.mjs`, which is `~/.agents/scripts/render.mjs` once the
+skills are installed. Without it the analysis finishes and then the render step
+fails with a missing module.
+
+Per repository, commit all four to `.agents/` in that repo instead: the two
+skills under `.agents/skills/`, and `scripts` and `assets` beside them.
 
 Invoke with `$brief` and `$drill`, or pick them from `/skills`.
 
