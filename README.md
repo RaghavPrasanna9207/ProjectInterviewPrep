@@ -59,6 +59,16 @@ claude plugin marketplace add RaghavPrasanna9207/ProjectInterviewPrep
 claude plugin install interview-prep@interview-prep
 ```
 
+If an update does not arrive, `claude plugin update` compares the version in
+the manifest and nothing else. A plugin republished without a version bump
+reports that you are already current and keeps the copy you have. To force the
+published code:
+
+```bash
+claude plugin uninstall interview-prep
+claude plugin install interview-prep@interview-prep
+```
+
 To try it without installing:
 
 ```bash

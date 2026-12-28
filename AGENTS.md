@@ -40,6 +40,27 @@ Run `node scripts/test_render.mjs` after touching the renderer or the template.
 Both skills must work under Codex, which substitutes neither `$ARGUMENTS` nor
 `${CLAUDE_PLUGIN_ROOT}`. Each skill already has a fallback for both. Keep them.
 
+## Releasing
+
+Every shipped change needs a new `version` in `.claude-plugin/plugin.json`, and
+the same value in `.codex-plugin/plugin.json`. `claude plugin update` compares
+that version and nothing else: it fetches the new commit, sees the same
+version, prints "already at the latest version" and keeps the old copy. The
+change reaches nobody who already installed the plugin, and no error is shown
+at either end. Verified on 2026-12-28, where a push at an unchanged version
+left the installed copy on the previous commit through two update runs.
+
+`scripts/githooks/pre-push` refuses a push to main that touches `skills/`,
+`scripts/` or `assets/` without a version change, and refuses one where the two
+manifests disagree. A fresh clone has to opt in:
+
+```bash
+git config core.hooksPath scripts/githooks
+```
+
+A user stuck on an old copy recovers with `claude plugin uninstall` followed by
+`claude plugin install`, which is in the README.
+
 ## The bar
 
 This plugin is published for other people to install, so a defect ships to
