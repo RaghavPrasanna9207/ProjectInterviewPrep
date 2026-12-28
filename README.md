@@ -127,7 +127,10 @@ base64 ([SIL OFL 1.1](assets/fonts/OFL.txt), bundled under `assets/fonts`).
 
 ## Requirements
 
-Node, for the renderer. No dependencies, nothing to install, no build step.
+Node 18 or newer, for the renderer. No dependencies, nothing to install, no
+build step. The only version-sensitive thing in it is the `node:` import
+prefix, which needs 14.18 at the oldest; 18 is the floor worth stating because
+nothing older is still supported upstream.
 `prep.html` is a single self-contained file: fonts inlined, no CDN, no network
 at all, so it works on a train.
 
