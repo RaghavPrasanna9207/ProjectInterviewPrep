@@ -44,6 +44,17 @@ function validate(d) {
       die(`prep.json cards[${i}] ("${c.id}") has no cites; every card must cite file:line`);
     }
   });
+  // The Stats tile counts these rows, so a line of prose here reads as a
+  // dependency. No package name on any registry carries a space or a bracket.
+  (d.stats.deps || []).forEach((dep, i) => {
+    if (!dep || !dep.name) die(`prep.json stats.deps[${i}] is missing "name"`);
+    if (/[\s()\[\]]/.test(dep.name)) {
+      die(
+        `prep.json stats.deps[${i}] name "${dep.name}" is not a package name. ` +
+          "Every row is counted as one dependency; prose belongs in report or stats.redFlags."
+      );
+    }
+  });
 }
 
 const citeList = (list) =>

@@ -143,6 +143,12 @@ Drives the Stats tab.
 }
 ```
 
+Every `deps` row is one package as the manifest names it. The Stats tile
+counts the rows, so a row of prose is counted as a dependency: the renderer
+rejects a name holding a space or a bracket for that reason. An observation
+about the dependencies as a whole, such as having none at runtime, is a report
+section or a card, not a row here.
+
 `risk` and `severity` must be `good`, `warning`, `serious` or `critical`.
 Anything else renders as `warning`. These are status colors paired with an icon
 and a label, so the meaning never rides on color alone.

@@ -211,6 +211,32 @@ check("--verify rejects a citation to a file that is gone", () => {
   }
 });
 
+check("a line of prose in stats.deps is rejected", () => {
+  const bad = join(out, "prosedep.json");
+  const copy = JSON.parse(readFileSync(FIXTURE, "utf8"));
+  copy.stats.deps = [{ name: "(no runtime dependencies)", why: "prose", risk: "good" }];
+  writeFileSync(bad, JSON.stringify(copy));
+  try {
+    execFileSync(process.execPath, [RENDER, bad, out], { encoding: "utf8", stdio: "pipe" });
+    assert.fail("render counted a line of prose as a dependency");
+  } catch (e) {
+    assert.equal(e.status, 1, `expected exit 1, got ${e.status}`);
+    assert.match(e.stderr, /is not a package name/);
+  }
+});
+
+check("awkward but real package names still pass", () => {
+  const ok = join(out, "realdeps.json");
+  const copy = JSON.parse(readFileSync(FIXTURE, "utf8"));
+  copy.stats.deps = [
+    { name: "@types/node", why: "types", risk: "good" },
+    { name: "golang.org/x/net", why: "http2", risk: "good" },
+    { name: "Microsoft.Extensions.Logging", why: "logging", risk: "good" },
+  ];
+  writeFileSync(ok, JSON.stringify(copy));
+  execFileSync(process.execPath, [RENDER, ok, out], { encoding: "utf8" });
+});
+
 // A shallow clone, which is what URL mode analyzes: the cited files plus the
 // marker file git reads for --is-shallow-repository.
 const shallowRepo = join(out, "shallowrepo");
