@@ -28,6 +28,9 @@ and by installing the plugin from GitHub the way a new user does.
 - `stats.deps` accepts a package name containing brackets. The rule that
   rejects a row of prose turned `uvicorn[standard]`, which is how pip writes an
   extra, into a fatal error on the first real manifest it met.
+- `--verify` rejects a citation that points at a blank line. A line existing
+  never proved it says what the card claims, and a blank one is always a
+  miscount. It caught two in the first pack built after it was added.
 - `render.mjs` creates the output directory it is given.
 
 ## 0.1.0
