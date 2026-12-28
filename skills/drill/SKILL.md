@@ -92,6 +92,10 @@ header if absent:
 back cold in a week. "vague" is not useful. "could not say where the session
 cookie is signed" is.
 
+Keep `|` out of that clause; a comma says the same thing. The log is a
+pipe-delimited table and the next session reads it back to find past misses, so
+one stray pipe splits the row and that card quietly stops being asked first.
+
 Write the log at the end of the session in one append, not after each question.
 Interrupting the flow to write a file breaks the interview.
 
