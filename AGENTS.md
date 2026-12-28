@@ -39,3 +39,26 @@ Run `node scripts/test_render.mjs` after touching the renderer or the template.
 
 Both skills must work under Codex, which substitutes neither `$ARGUMENTS` nor
 `${CLAUDE_PLUGIN_ROOT}`. Each skill already has a fallback for both. Keep them.
+
+## The bar
+
+This plugin is published for other people to install, so a defect ships to
+everyone who runs it.
+
+Correctness about the repository outranks completeness of the pack. A card that
+cannot be cited is dropped, a field that cannot be determined is omitted, and a
+file a permission rule refuses to open is reported as unchecked rather than
+guessed at. Every number in a pack is something the user may repeat in an
+interview, so a wrong one costs them more than a missing one.
+
+Where a rule can be enforced in `render.mjs` instead of asked for in
+`SKILL.md`, enforce it in the renderer. The skill is read by a model and
+followed approximately. The renderer runs on every pack. Both of the data rules
+added after the first end-to-end run, omitting commit counts taken from a
+shallow clone and keeping prose out of `stats.deps`, are written in both
+places for that reason.
+
+Before a release, run both skills end to end against a repository cloned fresh,
+not against the fixture. The fixture proves the renderer works. It cannot prove
+the instructions in `SKILL.md` survive contact with a real project, and that is
+where every defect found so far has been.
