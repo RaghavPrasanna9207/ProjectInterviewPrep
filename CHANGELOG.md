@@ -25,6 +25,9 @@ and by installing the plugin from GitHub the way a new user does.
   those rows, so one such line turned a zero-dependency package into ten.
 - The drill log keeps `|` out of its free-text column. A stray pipe split the
   row, and the next session stopped asking that card first.
+- `stats.deps` accepts a package name containing brackets. The rule that
+  rejects a row of prose turned `uvicorn[standard]`, which is how pip writes an
+  extra, into a fatal error on the first real manifest it met.
 - `render.mjs` creates the output directory it is given.
 
 ## 0.1.0

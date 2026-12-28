@@ -51,6 +51,20 @@ check("fonts are inlined, so the pack stays offline", () => {
   assert.ok(!/https?:\/\/fonts\./.test(html), "page reaches out to a font CDN");
 });
 
+check("--verify rejects a citation to a blank line", () => {
+  const blankDir = mkdtempSync(join(tmpdir(), "prep-blank-"));
+  mkdirSync(join(blankDir, "src"), { recursive: true });
+  writeFileSync(join(blankDir, "src", "a.js"), "one\n\nthree\n");
+  const bad = join(out, "blankcite.json");
+  const copy = JSON.parse(readFileSync(FIXTURE, "utf8"));
+  copy.cards = [{ id: "x", type: "architecture", q: "q", a: "a", cites: ["src/a.js:2"] }];
+  writeFileSync(bad, JSON.stringify(copy));
+  const r = spawnSync(process.execPath, [RENDER, bad, out, "--verify", blankDir], { encoding: "utf8" });
+  assert.equal(r.status, 1, "render accepted a citation to a blank line");
+  assert.match(r.stderr, /blank line/, "error does not name the blank line");
+  rmSync(blankDir, { recursive: true, force: true });
+});
+
 check("an output directory that does not exist yet is created", () => {
   const nested = join(out, "made", "by", "render");
   const r = spawnSync(process.execPath, [RENDER, FIXTURE, nested], { encoding: "utf8" });
@@ -239,6 +253,9 @@ check("awkward but real package names still pass", () => {
     { name: "@types/node", why: "types", risk: "good" },
     { name: "golang.org/x/net", why: "http2", risk: "good" },
     { name: "Microsoft.Extensions.Logging", why: "logging", risk: "good" },
+    // pip extras. Rejecting this bracket sent a real requirements.txt row back
+    // as prose on the first repository the rule met.
+    { name: "uvicorn[standard]", why: "asgi server", risk: "good" },
   ];
   writeFileSync(ok, JSON.stringify(copy));
   execFileSync(process.execPath, [RENDER, ok, out], { encoding: "utf8" });

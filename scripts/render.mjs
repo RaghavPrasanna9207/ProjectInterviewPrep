@@ -45,10 +45,12 @@ function validate(d) {
     }
   });
   // The Stats tile counts these rows, so a line of prose here reads as a
-  // dependency. No package name on any registry carries a space or a bracket.
+  // dependency. No package name carries a space or a parenthesis. Brackets are
+  // allowed: pip writes an extra as uvicorn[standard], and rejecting that sent
+  // a real manifest row back as prose.
   (d.stats.deps || []).forEach((dep, i) => {
     if (!dep || !dep.name) die(`prep.json stats.deps[${i}] is missing "name"`);
-    if (/[\s()\[\]]/.test(dep.name)) {
+    if (/[\s()]/.test(dep.name)) {
       die(
         `prep.json stats.deps[${i}] name "${dep.name}" is not a package name. ` +
           "Every row is counted as one dependency; prose belongs in report or stats.redFlags."
@@ -174,8 +176,15 @@ function verifyCites(d, root) {
     if (!m) { bad.push(`${c} is not file:line`); continue; }
     const f = resolve(root, m[1]);
     if (!existsSync(f)) { bad.push(`${c} names a file that does not exist`); continue; }
-    const lines = readFileSync(f, "utf8").split(/\r?\n/).length;
-    if (Number(m[2]) > lines) bad.push(`${c} points past the end of the file (${lines} lines)`);
+    const text = readFileSync(f, "utf8").split(/\r?\n/);
+    if (Number(m[2]) > text.length) {
+      bad.push(`${c} points past the end of the file (${text.length} lines)`);
+      continue;
+    }
+    // A blank line is never what a card meant to cite. Existing proves nothing
+    // about the line saying what the card claims, but a blank one is always a
+    // miscount, and long single-line paragraphs make that easy to do.
+    if (!text[Number(m[2]) - 1].trim()) bad.push(`${c} points at a blank line`);
   }
   if (bad.length) {
     die(`${bad.length} of ${all.size} citations do not resolve against ${root}:\n  ` + bad.join("\n  "));
