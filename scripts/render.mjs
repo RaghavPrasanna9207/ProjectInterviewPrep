@@ -2,7 +2,7 @@
 // Renders prep.json into BRIEF.md, cards.md and prep.html.
 // Usage: node render.mjs <prep.json> [outDir]
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -233,6 +233,9 @@ const written = [
   ["cards.md", cardsMd(data)],
   ["prep.html", html(data)],
 ];
+// The skill is free to name an output directory that does not exist yet. Making
+// it here beats a raw ENOENT stack trace after the pack has already been built.
+mkdirSync(outDir, { recursive: true });
 for (const [name, body] of written) writeFileSync(join(outDir, name), body, "utf8");
 
 const quizzable = data.cards.filter((c) => (c.distractors || []).length >= 2).length;

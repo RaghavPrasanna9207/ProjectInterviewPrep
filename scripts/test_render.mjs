@@ -51,6 +51,13 @@ check("fonts are inlined, so the pack stays offline", () => {
   assert.ok(!/https?:\/\/fonts\./.test(html), "page reaches out to a font CDN");
 });
 
+check("an output directory that does not exist yet is created", () => {
+  const nested = join(out, "made", "by", "render");
+  const r = spawnSync(process.execPath, [RENDER, FIXTURE, nested], { encoding: "utf8" });
+  assert.equal(r.status, 0, "render failed on a missing outDir: " + (r.stderr || "").trim());
+  assert.ok(readFileSync(join(nested, "prep.html"), "utf8").length > 2000, "prep.html not written");
+});
+
 check("writes all three files", () => {
   assert.ok(html.length > 2000, "prep.html too small");
   assert.ok(brief.includes("sample-app: interview brief"));
