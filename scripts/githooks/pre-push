@@ -37,6 +37,13 @@ while read -r _local_ref local_sha remote_ref remote_sha; do
     continue
   fi
 
+  if ! git show "$local_sha:CHANGELOG.md" 2>/dev/null | grep -q "## $new"; then
+    echo "pre-push: CHANGELOG.md has no "## $new" entry." >&2
+    echo "  The version is what users compare; the changelog is what tells" >&2
+    echo "  them what changed. Add the entry, or push with --no-verify." >&2
+    fail=1
+  fi
+
   codex=$(version_at "$local_sha" "$CODEX")
   if [ "$codex" != "$new" ]; then
     echo "pre-push: $MANIFEST says $new, $CODEX says ${codex:-nothing}." >&2

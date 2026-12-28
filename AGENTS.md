@@ -49,7 +49,8 @@ Codex section copies all four for that reason.
 ## Releasing
 
 Every shipped change needs a new `version` in `.claude-plugin/plugin.json`, and
-the same value in `.codex-plugin/plugin.json`. `claude plugin update` compares
+the same value in `.codex-plugin/plugin.json`. It also needs a `## <version>` entry in
+`CHANGELOG.md`, which the pre-push hook checks alongside the two manifests. `claude plugin update` compares
 that version and nothing else: it fetches the new commit, sees the same
 version, prints "already at the latest version" and keeps the old copy. The
 change reaches nobody who already installed the plugin, and no error is shown
