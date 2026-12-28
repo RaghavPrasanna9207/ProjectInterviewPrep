@@ -73,6 +73,11 @@ Then read, whichever exist: `package.json`, `requirements.txt`,
 `pyproject.toml`, `go.mod`, `Cargo.toml`, `Gemfile`, `pom.xml`, plus `README`,
 `docker-compose.yml`, `Dockerfile`, CI config, and any `.env.example`.
 
+A sandbox or permission rule may refuse to read a `.env`-style file. Do not
+work around it with another tool. Skip that file, carry on, and list it in the
+final message as unchecked, because a committed credential is exactly what it
+would have found.
+
 What this gives you for free:
 
 - **Stack and dependency list** for `stats.deps` and every dependency card.
@@ -177,6 +182,8 @@ Tell the user:
 - counts: cards, how many are quizzable, gaps, red flags
 - the two or three red flags that matter most, in one line each
 - that `/interview-prep:drill` runs a spoken mock interview from the same pack
+- anything you could not check: a file a permission rule refused, a field left
+  out because the clone was shallow, a subsystem you ran out of room for
 
 Then say the single most likely opening question from the deck. It makes the
 pack feel real, and it is usually the architecture card for the highest-churn
