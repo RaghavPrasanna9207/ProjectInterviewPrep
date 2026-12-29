@@ -77,8 +77,45 @@ claude --plugin-dir /path/to/ProjectInterviewPrep
 
 ### Codex
 
-Codex discovers skills in `.agents/skills`, so copy or link them there. User
-wide:
+```bash
+codex plugin marketplace add RaghavPrasanna9207/ProjectInterviewPrep
+codex plugin add interview-prep@interview-prep
+```
+
+Codex accepts `.claude-plugin/marketplace.json` as a marketplace manifest and
+`.codex-plugin/plugin.json` as the plugin manifest, so one repo installs into
+both agents. The install copies the whole repo into
+`$CODEX_HOME/plugins/cache/interview-prep/interview-prep/<version>/`, which
+keeps `scripts` and `assets` two levels above each skill, where the renderer
+fallback looks for them.
+
+The skills then appear to the model as `interview-prep:brief` and
+`interview-prep:drill`. Codex documents no syntax for passing arguments to a
+skill, so say what you want in the message: "brief this repo" or "drill me,
+teaching mode". Both skills read the arguments from your message when
+`$ARGUMENTS` arrives unexpanded.
+
+Verified on codex-cli 0.180.0-alpha.5.1, installing from GitHub into a clean
+`CODEX_HOME`, through to running the renderer from the installed cache.
+
+To pick up a new version, refresh the snapshot first:
+
+```bash
+codex plugin marketplace upgrade interview-prep
+codex plugin add interview-prep@interview-prep
+```
+
+To remove it:
+
+```bash
+codex plugin remove interview-prep@interview-prep
+codex plugin marketplace remove interview-prep
+```
+
+#### Without the plugin system
+
+Older Codex builds discover skills in `.agents/skills` and have no `codex
+plugin` command. Copy all four directories there, not just the two skills:
 
 ```bash
 mkdir -p ~/.agents/skills
@@ -87,28 +124,15 @@ cp -r /path/to/ProjectInterviewPrep/skills/drill ~/.agents/skills/
 cp -r /path/to/ProjectInterviewPrep/scripts /path/to/ProjectInterviewPrep/assets ~/.agents/
 ```
 
-Copy `scripts` and `assets` as well, not just the two skill directories.
 Codex does not substitute `${CLAUDE_PLUGIN_ROOT}`, so the skills fall back to
 `../../scripts/render.mjs`, which is `~/.agents/scripts/render.mjs` once the
 skills are installed. Without it the analysis finishes and then the render step
 fails with a missing module.
 
 Per repository, commit all four to `.agents/` in that repo instead: the two
-skills under `.agents/skills/`, and `scripts` and `assets` beside them.
-
-Invoke with `$brief` and `$drill`, or pick them from `/skills`.
-
-Two caveats on Codex. It scans `.agents/skills` from the working directory up
-to the repo root, plus `~/.agents/skills` and `/etc/codex/skills`. And it
-documents no syntax for passing arguments to a skill, so say what you want in
-the message: "brief this repo" or "drill me, teaching mode". Both skills handle
-that.
-
-The repo also ships `.codex-plugin/plugin.json` for Codex's plugin system. That
-path is enterprise-administered (an admin imports the marketplace repo in the
-admin console, then members install via `/plugins`), and there is no documented
-CLI command to install a plugin from a GitHub repo. Copying the skills is the
-route that works today.
+skills under `.agents/skills/`, and `scripts` and `assets` beside them. Codex
+scans `.agents/skills` from the working directory up to the repo root, plus
+`~/.agents/skills` and `$CODEX_HOME/skills`.
 
 ## How the page is built
 
